@@ -1,0 +1,87 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+data/*
+!data/README.md
+
+# Python environments
+.venv/
+.venv_live/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Models and inference engine
+models/
+llama_cpp/
+*.gguf
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.exe
+*.dll
+
+# Research data and archives
+data/
+outputs/
+results/
+resultats_consolides/
+semantic_evaluation/
+archives/
+exports/
+*.zip
+*.parquet
+*.npy
+*.npz
+*.faiss
+*.joblib
+*.pkl
+*.pickle
+*.ipynb
+
+# Private evaluation resources
+private_mapping.json
+human_blind_sample*.json
+*annotations*.csv
+*annotations*.json
+*.sqlite*
+*.db
+*.db-*
+*.db3
+
+# Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Logs and caches
+logs/
+*.log
+.cache/
+hf_cache/
+huggingface_cache/
+.runtime/
+tmp/
+temp/
+
+# IDE and operating system
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Frontend dependencies
+node_modules/
+dist/
+build/
+
+/.studio_launcher.lock

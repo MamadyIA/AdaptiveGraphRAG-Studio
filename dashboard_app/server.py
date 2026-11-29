@@ -1,0 +1,59 @@
+"""Extend phase 1 without changing the evaluator service or original engine."""
+from pathlib import Path
+from typing import Literal
+from fastapi import Request
+from fastapi.responses import FileResponse
+from backend.app.main import create_app as create_replay_app
+from .analytics import build_scope, build_overview
+from playground_app.routes import install_playground
+from graph_explorer_app.routes import install_graph_explorer
+
+WEB = Path(__file__).resolve().parent / 'web'
+
+def create_app(bundle_path=None, *, store=None, testing=False):
+    app = create_replay_app(bundle_path,store=store,testing=testing)
+    app.title = 'AdaptiveGraphRAG Studio - dashboard scientifique'
+    app.version = '0.5.0'
+    app.state.dashboard_cache = {}
+
+    @app.middleware('http')
+    async def headers(request,call_next):
+        response = await call_next(request)
+        response.headers['Cache-Control']='no-store'
+        response.headers['X-Content-Type-Options']='nosniff'
+        response.headers['X-Frame-Options']='DENY'
+        response.headers['Referrer-Policy']='no-referrer'
+        # Swagger has its own external dependencies; preserve its existing behavior.
+        if request.url.path not in ('/docs','/redoc','/docs/oauth2-redirect'):
+            response.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        return response
+
+    @app.get('/',include_in_schema=False)
+    def index():
+        return FileResponse(WEB/'index.html',media_type='text/html')
+
+    @app.get('/dashboard.js',include_in_schema=False)
+    def script():
+        return FileResponse(WEB/'dashboard.js',media_type='application/javascript')
+
+    @app.get('/dashboard.css',include_in_schema=False)
+    def css():
+        return FileResponse(WEB/'dashboard.css',media_type='text/css')
+
+    @app.get('/api/dashboard/overview')
+    def overview(request:Request):
+        return build_overview(request.app.state.store)
+
+    @app.get('/api/dashboard/scope')
+    def scope(request:Request,domain:Literal['novel','medical']|None=None,
+              label:Literal['fact_retrieval','complex_reasoning','contextual_summarize','creative_generation']|None=None):
+        key=(domain,label)
+        cache=request.app.state.dashboard_cache
+        if key not in cache:
+            cache[key]=build_scope(request.app.state.store,domain,label)
+        return cache[key]
+    install_playground(app)
+    install_graph_explorer(app)
+    return app
+
+app=create_app()

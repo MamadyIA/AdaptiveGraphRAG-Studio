@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AdaptiveGraphRAG Studio | RAG Playground</title>
+<link rel="stylesheet" href="/dashboard.css"><link rel="stylesheet" href="/playground.css">
+<script src="/playground.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Aller au contenu</a>
+<div class="shell">
+<aside class="sidebar">
+  <div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M9 10L27 12 19 27 9 10M9 10L19 17 27 12M19 17V27"/><circle cx="9" cy="10" r="3"/><circle cx="27" cy="12" r="3"/><circle cx="19" cy="27" r="3"/><circle cx="19" cy="17" r="3"/></svg></span><div><strong>AdaptiveGraphRAG</strong><span>STUDIO · v0.5</span></div></div>
+  <p class="nav-label">RECHERCHE</p>
+  <nav aria-label="Navigation Studio">
+    <a class="studio-nav-link" href="/"><span class="nav-icon" aria-hidden="true">&#9638;</span> Dashboard scientifique</a>
+    <a class="studio-nav-link active" aria-current="page" href="/playground"><span class="nav-icon" aria-hidden="true">&#9655;</span> RAG Playground</a>
+    <a class="studio-nav-link" href="/graph-explorer"><span class="nav-icon" aria-hidden="true">&#9678;</span> Knowledge Graph Explorer</a>
+  </nav>
+  <div class="sidebar-bottom"><span class="status-dot"></span> Rejeu local · CPU<br><small>Recherche privée. Pas d’accès public.</small><a href="/docs" target="_blank" rel="noopener">Documentation API ↗</a></div>
+</aside>
+<div class="workspace">
+<header class="topbar"><span class="breadcrumb">Studio / RAG Playground</span><span class="local-tag"><span class="status-dot"></span> Rejeu expérimental</span></header>
+<main id="main" tabindex="-1">
+<div class="page-head"><div><p class="eyebrow">DÉMONSTRATION SCIENTIFIQUE</p><h1>RAG Playground</h1><p id="subtitle">Suivre le parcours d’une requête, puis comparer les réponses et leurs preuves.</p></div><a class="secondary-button" href="/">Retour au dashboard</a></div>
+<div class="note">Les réponses affichées ont été générées durant la campagne figée. Ce mode ne lance ni une nouvelle recherche ni un LLM. Les 16 questions de l’évaluation humaine sont exclues du rejeu.</div>
+<section class="panel pg-selector" aria-labelledby="choose-title">
+<h2 id="choose-title">01 · Choisir une question</h2><p class="description">Filtrer les 64 questions accessibles puis sélectionner un exemple du benchmark.</p>
+<div class="pg-filter-grid">
+<div class="control"><label for="pg-domain">Domaine</label><select id="pg-domain"><option value="">Tous les domaines</option><option value="novel">Littéraire (Novel)</option><option value="medical">Médical (Medical)</option></select></div>
+<div class="control"><label for="pg-label">Complexité de référence</label><select id="pg-label"><option value="">Toutes les catégories</option><option value="fact_retrieval">Fact Retrieval</option><option value="complex_reasoning">Complex Reasoning</option><option value="contextual_summarize">Contextual Summarize</option><option value="creative_generation">Creative Generation</option></select></div>
+<div class="control"><label for="pg-search">Rechercher dans les questions</label><input type="search" id="pg-search" placeholder="Ex. lymphoma, river…" autocomplete="off" maxlength="200"></div>
+</div>
+<div class="control"><label for="pg-question">Question du benchmark</label><select id="pg-question" disabled></select></div>
+<div class="pg-pager"><button class="secondary-button" id="pg-prev" disabled>← Précédente</button><span id="pg-count" role="status" class="small">Chargement…</span><button class="secondary-button" id="pg-next" disabled>Suivante →</button></div>
+</section>
+<div id="pg-error" role="alert" class="pg-error" hidden></div>
+<div id="pg-loading" class="loading" role="status" hidden>Chargement du dossier expérimental…</div>
+<div id="pg-content" aria-live="polite"></div>
+<footer>AdaptiveGraphRAG · Master 2 IA · Résultats sauvegardés · Aucun GPU requis</footer>
+</main></div></div>
+</body></html>

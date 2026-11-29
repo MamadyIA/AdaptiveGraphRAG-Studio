@@ -1,0 +1,11 @@
+# Install CPU torch separately before this file. Separate virtual environment.
+-r requirements.txt
+numpy>=1.26,<2.3
+scikit-learn==1.6.1
+sentence-transformers==5.1.2
+transformers==4.57.3
+faiss-cpu>=1.10,<2
+pyarrow>=17,<24
+spacy>=3.8,<3.9
+joblib>=1.4,<2
+sentencepiece>=0.2,<1
