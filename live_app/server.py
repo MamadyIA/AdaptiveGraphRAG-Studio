@@ -16,7 +16,7 @@ class Query(BaseModel):
 
 def run_pipeline(task,progress):
     start=time.perf_counter()
-    if not s.LIVE_PYTHON.is_file():raise RuntimeError('Environnement .venv_live absent. Suis README_PHASE7.md.')
+    if not s.LIVE_PYTHON.is_file():raise RuntimeError('Environnement .venv_live absent. Suis docs/history/README_PHASE7.md.')
     if not (s.HF/'manifest.json').is_file():raise RuntimeError('Modeles de recherche non prepares. Lance live_app.prepare.')
     if port_busy():raise RuntimeError('Arrete le serveur llama.cpp actuel (port 8080). Studio le demarrera apres la recherche.')
     if not s.GGUF.is_file():raise RuntimeError('GGUF Qwen introuvable dans models/.')

@@ -1,4 +1,4 @@
-"""AdaptiveGraphRAG Studio v0.8: local, single-service owner launcher.
+"""AdaptiveGraphRAG Studio v1.0.0: local, single-service owner launcher.
 No dependencies beyond the existing Studio environments. No downloads.
 """
 from __future__ import annotations
@@ -38,7 +38,7 @@ class Mode:
 
 
 MODES = {
-    'dashboard': Mode('Dashboard / Playground / Graph Explorer', 8000,
+    'dashboard': Mode('Espace scientifique (dashboard, graphe, rapport)', 8000,
                       ('dashboard_app/server.py', 'playground_app/routes.py', 'graph_explorer_app/routes.py')),
     'live': Mode('RAG en direct (CPU)', 8003, ('live_app/server.py',)),
     'eval_test': Mode('Evaluation de TEST (notes fictives)', 8001, ('eval_app/server.py',), TEST_DB),
@@ -126,7 +126,7 @@ def preflight(key: str) -> None:
     missing = prerequisites(key)
     if missing:
         raise RuntimeError('Prerequis manquants :\n  - ' + '\n  - '.join(missing) +
-                           '\nVoir README_PHASE7.md pour le mode direct.')
+                           '\nVoir docs/history/README_PHASE7.md pour le mode direct.')
     assert_ports_free()
 
 
@@ -366,11 +366,11 @@ def diagnostic() -> None:
 
 
 def menu() -> None:
-    print('AdaptiveGraphRAG Studio | v0.8 | Lanceur prive (usage local)')
+    print('AdaptiveGraphRAG Studio | v1.0.0 | Lanceur prive (usage local)')
     print('Un seul service a la fois : ferme le service avant de changer de mode.')
     print('Ne laisse pas les participants acceder a ce terminal ou aux fichiers du projet.')
     while True:
-        print('\n1 - Dashboard scientifique, Playground et Graph Explorer')
+        print('\n1 - Espace scientifique (dashboard, graphe, rapport)')
         print('2 - RAG en direct (CPU)\n3 - Evaluation TEST\n4 - Evaluation REELLE')
         print('5 - Suivi administrateur prive\n6 - Gestion des evaluateurs / export')
         print('7 - Analyse apres cloture (export reel)\n8 - Diagnostic\n0 - Quitter')

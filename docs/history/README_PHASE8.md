@@ -65,4 +65,4 @@ Ce menu ne transforme pas les services en application distribuable ou en héberg
 .\.venv\Scripts\python.exe -m pytest -q tests/test_launcher.py
 ```
 
-Voir `TEST_REPORT_PHASE8.txt` pour les vérifications réellement exécutées. Les tests HTTP de lancement réalisés sous Linux ne constituent pas un test du fichier `.cmd`, de l'ouverture de navigateur ou de l'inférence Windows. Aucune vraie donnée humaine n'a été collectée par les tests.
+Voir `docs/qualification/TEST_REPORT_PHASE8.txt` pour les vérifications réellement exécutées. Les tests HTTP de lancement réalisés sous Linux ne constituent pas un test du fichier `.cmd`, de l'ouverture de navigateur ou de l'inférence Windows. Aucune vraie donnée humaine n'a été collectée par les tests.

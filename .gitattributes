@@ -1,0 +1,3 @@
+# Exact bytes required by SHA-256 topology manifest.
+network_analysis_app/resultats/** -text
+network_analysis_app/resultats/*.csv whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol

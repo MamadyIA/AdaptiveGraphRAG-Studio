@@ -7,13 +7,15 @@ from backend.app.main import create_app as create_replay_app
 from .analytics import build_scope, build_overview
 from playground_app.routes import install_playground
 from graph_explorer_app.routes import install_graph_explorer
+from network_analysis_app.routes import install_network_analysis
+from scientific_report_app.routes import install_scientific_report
 
 WEB = Path(__file__).resolve().parent / 'web'
 
 def create_app(bundle_path=None, *, store=None, testing=False):
     app = create_replay_app(bundle_path,store=store,testing=testing)
     app.title = 'AdaptiveGraphRAG Studio - dashboard scientifique'
-    app.version = '0.5.0'
+    app.version = '0.10.0'
     app.state.dashboard_cache = {}
 
     @app.middleware('http')
@@ -54,6 +56,8 @@ def create_app(bundle_path=None, *, store=None, testing=False):
         return cache[key]
     install_playground(app)
     install_graph_explorer(app)
+    install_network_analysis(app)
+    install_scientific_report(app)
     return app
 
 app=create_app()

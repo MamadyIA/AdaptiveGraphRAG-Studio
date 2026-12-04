@@ -87,4 +87,4 @@ def test_wait_ready_early_failure(tmp_path):
 def test_preflight_refuses_nonexistent_live_models(monkeypatch):
     from live_app import settings
     monkeypatch.setattr(settings, 'GGUF', launch.ROOT/'models/nonexistent.gguf')
-    assert 'models/nonexistent.gguf' in launch.prerequisites('live')
+    assert Path('models/nonexistent.gguf') in [Path(x) for x in launch.prerequisites('live')]
