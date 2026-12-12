@@ -7,6 +7,7 @@ from pathlib import Path
 
 from fastapi import HTTPException, Request
 from fastapi.responses import FileResponse
+from studio_ui.shell import page_response
 
 WEB = Path(__file__).resolve().parent / 'web'
 
@@ -14,7 +15,7 @@ WEB = Path(__file__).resolve().parent / 'web'
 def install_playground(app):
     @app.get('/playground', include_in_schema=False)
     def playground_page():
-        return FileResponse(WEB / 'index.html', media_type='text/html')
+        return page_response(WEB / 'index.html', 'playground')
 
     @app.get('/playground.js', include_in_schema=False)
     def playground_script():

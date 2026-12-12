@@ -3,7 +3,7 @@ Run with the existing Studio .venv_live, no LLM or embedding download.
 Only new private files are written; G0-G4 remain unchanged.
 """
 from __future__ import annotations
-import argparse, collections, hashlib, html, io, json, re, sqlite3, time, unicodedata, zipfile
+import argparse, collections, hashlib, io, json, re, sqlite3, time, unicodedata, zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -290,6 +290,9 @@ def install_ui(root=ROOT):
     old_r=route.read_text(encoding='utf-8');old_h=page.read_text(encoding='utf-8')
     anchor='    lab=Lab(data_path)'; registration=anchor+'\n    from .spacy_enriched import install_enriched\n    install_enriched(app, data_path=Path(data_path).parent / "graph_lab_spacy_v1")'
     link='<a href="/graph-lab-spacy">G5 · spaCy enrichi</a>'
+    if 'from .enriched_web import install_enriched' in old_r and '<!-- studio:lab-sections -->' in old_h:
+        print('G5 est déjà intégré au Graph Lab. Redémarrer Studio.')
+        return
     require(old_r.count(anchor)==1 and '<a href="#pilot">' in old_h,'Version Graph Lab non reconnue')
     new_r=old_r if 'install_enriched(app,' in old_r else old_r.replace(anchor,registration,1)
     new_h=old_h if link in old_h else old_h.replace('<a href="#pilot">',link+'<a href="#pilot">',1)
@@ -299,36 +302,9 @@ def install_ui(root=ROOT):
     print('Lien G5 enregistré dans Graph Lab. Redémarrer Studio.')
 
 
-def install_enriched(app,data_path=OUT):
-    from fastapi import Query
-    from fastapi.responses import HTMLResponse
-    data=Path(data_path)
-    esc=lambda x:html.escape(str(x),quote=True)
-    def table(headers,rows):
-        return '<table><thead><tr>'+''.join(f'<th>{esc(x)}</th>' for x in headers)+'</tr></thead><tbody>'+''.join('<tr>'+''.join(f'<td>{esc(x)}</td>' for x in row)+'</tr>' for row in rows)+'</tbody></table>'
-    @app.get('/graph-lab-spacy',response_class=HTMLResponse,include_in_schema=False)
-    def page(domain:str='all',q:str=Query('',max_length=100)):
-        prefix='''<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>G5 | Graph Lab</title><link rel="stylesheet" href="/graph-lab.css"></head><body><main class="panel"><p><a href="/graph-lab">← Graph Lab</a></p><h1>G5 · spaCy enrichi</h1>'''
-        if not (data/'manifest.json').is_file():return HTMLResponse(prefix+'<p>Construction complète non disponible. Exécuter le module spacy_enriched.</p></main></body></html>')
-        try:
-            manifest=json.loads((data/'manifest.json').read_text(encoding='utf-8'));require(manifest['version']==VERSION,'Version')
-            require(all(sha_file(data/n)==manifest['files'][n] for n in ('summary.json','graph.sqlite')),'Intégrité')
-            s=json.loads((data/'summary.json').read_text(encoding='utf-8'))
-        except (OSError,KeyError,ValueError):return HTMLResponse(prefix+'<p>Résultats absents ou non conformes.</p></main></body></html>',status_code=503)
-        if domain not in ('all','novel','medical'):domain='all'
-        body='<p>Relations candidates, non validées sémantiquement. Mentions historiques fixes. Aucun LLM.</p><h2>Construction</h2>'
-        body+=table(['Domaine','Relations G1','Relations G5'],[(d,s['historical_relations'].get(d,0),s['new_relations'].get(d,0)) for d in ('novel','medical')])
-        body+='<h2>Règles utilisées</h2>'+table(['Règle','Occurrences'],sorted(s['rule_counts'].items()))
-        body+='<h2>Topologie</h2>'+table(['Domaine','Graphe','Nœuds','Arêtes simples','Degré moyen','Composantes'],[(r['domain'],r['variant'],r['nodes'],r['simple_edges'],f"{r['mean_degree']:.3f}",r['components']) for r in s['topology']])
-        body+='<h2>Récupération exploratoire · mêmes graines vectorielles</h2>'+table(['Domaine','Type','Graphe','N','Recouvrement lexical','Source hit','MRR'],[(r['domain'],r['label'],r['variant'],r['n'],f"{r['overlap']:.3f}",f"{r['source_hit']:.3f}",f"{r['mrr']:.3f}") for r in s['retrieval'] if r['domain']==domain])
-        body+='<p>80 questions historiques. Pas de génération ni de rappel sémantique officiel. Les qualificatifs sont des indices linguistiques, pas des garanties de vérité.</p><h2>Explorer les relations</h2><form method="get" action="/graph-lab-spacy"><label>Domaine <select name="domain">'+''.join(f'<option value="{d}"'+(' selected' if d==domain else '')+f'>{d}</option>' for d in ('all','novel','medical'))+'</select></label><label> Recherche <input name="q" value="'+esc(q)+'" maxlength="100"></label><button>Rechercher</button></form>'
-        c=ro(data/'graph.sqlite')
-        try:
-            rows=c.execute("SELECT * FROM relations WHERE (?='all' OR domain=?) AND instr(lower(subject_text||' '||predicate||' '||object_text||' '||chunk_id),lower(?))>0 ORDER BY id LIMIT 60",(domain,domain,q)).fetchall()
-            for r in rows:
-                body+='<article class="panel"><h3>'+esc(r['subject_text'])+' → '+esc(r['predicate'])+' → '+esc(r['object_text'])+'</h3><p>'+esc(r['chunk_id'])+' · '+esc(r['rule'])+' · '+esc(r['qualifiers'])+'</p><blockquote>'+esc(r['evidence'])+'</blockquote></article>'
-        finally:c.close()
-        return HTMLResponse(prefix+body+'</main></body></html>')
+def install_enriched(app, data_path=OUT):
+    from .enriched_web import install_enriched as install
+    install(app, data_path)
 
 
 def main():

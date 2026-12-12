@@ -8,6 +8,8 @@ from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from pydantic import BaseModel, Field
 from . import settings as s
 from .generator import generate,port_busy
+from studio_ui.shell import install_assets, page_response
+from studio_ui.system import install_api_reference
 WEB=Path(__file__).parent/'web'
 class Query(BaseModel):
     question:str=Field(min_length=3,max_length=1600)
@@ -52,17 +54,18 @@ def run_pipeline(task,progress):
         return result
 
 def create_app(*,pipeline=run_pipeline,testing=False):
-    app=FastAPI(title='AdaptiveGraphRAG Studio - live CPU',version='0.7.0')
+    app=FastAPI(title='AdaptiveGraphRAG Studio - live CPU',version='0.7.0',docs_url=None,redoc_url=None)
+    install_assets(app)
+    install_api_reference(app, live=True)
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=['127.0.0.1','localhost']+(['testserver'] if testing else []))
     lock=threading.Lock(); state={'stage':'idle','busy':False}
     @app.middleware('http')
     async def headers(req,call_next):
         r=await call_next(req);r.headers['Cache-Control']='no-store';r.headers['X-Content-Type-Options']='nosniff';r.headers['X-Frame-Options']='DENY'
-        if req.url.path not in ('/docs','/redoc','/docs/oauth2-redirect'):
-            r.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        r.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         return r
     @app.get('/',include_in_schema=False)
-    def index():return FileResponse(WEB/'index.html')
+    def index():return page_response(WEB / 'index.html', 'live', live=True)
     @app.get('/live.js',include_in_schema=False)
     def js():return FileResponse(WEB/'live.js',media_type='application/javascript')
     @app.get('/live.css',include_in_schema=False)

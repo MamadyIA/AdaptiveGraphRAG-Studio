@@ -12,13 +12,15 @@ from rag_engine.resources import ResourceStore
 DEFAULT_BUNDLE = Path(__file__).resolve().parents[2] / 'data' / 'AdaptiveGraphRAG_Studio_Resources.zip'
 
 
-def create_app(bundle_path=None, *, store=None, testing=False):
+def create_app(bundle_path=None, *, store=None, testing=False, api_reference=True):
     @asynccontextmanager
     async def lifespan(app):
         app.state.store = store or ResourceStore(bundle_path or os.environ.get('STUDIO_RESOURCES',str(DEFAULT_BUNDLE)))
         yield
 
     app=FastAPI(title='AdaptiveGraphRAG Studio',version='0.1.0',lifespan=lifespan,
+                docs_url='/docs' if api_reference else None,
+                redoc_url='/redoc' if api_reference else None,
                 description='Private local replay API. No live generation, no evaluator access yet.')
     hosts=['localhost','127.0.0.1','[::1]'] + (['testserver'] if testing else [])
     app.add_middleware(TrustedHostMiddleware,allowed_hosts=hosts)

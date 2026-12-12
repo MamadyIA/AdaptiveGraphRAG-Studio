@@ -9,6 +9,7 @@ from typing import Literal
 
 from fastapi import HTTPException, Query, Request
 from fastapi.responses import FileResponse
+from studio_ui.shell import page_response
 
 from rag_engine.config import SYSTEMS, GRAPH_RETRIEVAL_CONFIG
 from rag_engine import frozen_core as core
@@ -93,7 +94,7 @@ def build_explorer(store, uid, system='adaptive_d2', max_entities=25, selection=
 def install_graph_explorer(app):
     @app.get('/graph-explorer', include_in_schema=False)
     def page():
-        return FileResponse(WEB / 'index.html', media_type='text/html')
+        return page_response(WEB / 'index.html', 'explorer')
 
     @app.get('/graph-explorer.js', include_in_schema=False)
     def script():

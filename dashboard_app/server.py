@@ -10,11 +10,13 @@ from graph_explorer_app.routes import install_graph_explorer
 from network_analysis_app.routes import install_network_analysis
 from scientific_report_app.routes import install_scientific_report
 from graph_lab_app.routes import install_graph_lab
+from studio_ui.shell import install_assets, page_response
+from studio_ui.system import install_system
 
 WEB = Path(__file__).resolve().parent / 'web'
 
 def create_app(bundle_path=None, *, store=None, testing=False):
-    app = create_replay_app(bundle_path,store=store,testing=testing)
+    app = create_replay_app(bundle_path,store=store,testing=testing,api_reference=False)
     app.title = 'AdaptiveGraphRAG Studio - dashboard scientifique'
     app.version = '0.10.0'
     app.state.dashboard_cache = {}
@@ -26,14 +28,13 @@ def create_app(bundle_path=None, *, store=None, testing=False):
         response.headers['X-Content-Type-Options']='nosniff'
         response.headers['X-Frame-Options']='DENY'
         response.headers['Referrer-Policy']='no-referrer'
-        # Swagger has its own external dependencies; preserve its existing behavior.
-        if request.url.path not in ('/docs','/redoc','/docs/oauth2-redirect'):
-            response.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
+        response.headers['Content-Security-Policy']="default-src 'self'; script-src 'self'; style-src 'self'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'"
         return response
 
     @app.get('/',include_in_schema=False)
-    def index():
-        return FileResponse(WEB/'index.html',media_type='text/html')
+    def index(vue: str = 'overview'):
+        views = {'overview', 'performance', 'routing', 'statistics', 'classification', 'semantic', 'method'}
+        return page_response(WEB / 'index.html', vue if vue in views else 'overview')
 
     @app.get('/dashboard.js',include_in_schema=False)
     def script():
@@ -60,6 +61,8 @@ def create_app(bundle_path=None, *, store=None, testing=False):
     install_network_analysis(app)
     install_scientific_report(app)
     install_graph_lab(app)
+    install_assets(app)
+    install_system(app)
     return app
 
 app=create_app()

@@ -35,7 +35,12 @@ def test_readonly():
         assert c.execute('SELECT COUNT(*) FROM links l JOIN nodes u ON u.id=l.u JOIN nodes v ON v.id=l.v WHERE u.source<>v.source OR u.domain<>v.domain').fetchone()[0]==0
         assert c.execute('SELECT COUNT(*) FROM links l JOIN nodes u ON u.id=l.u JOIN nodes v ON v.id=l.v WHERE (l.mask & u.mask)<>l.mask OR (l.mask & v.mask)<>l.mask').fetchone()[0]==0
 def test_missing_results(tmp_path):
-    app=FastAPI();install_graph_lab(app,data_path=tmp_path);assert TestClient(app).get('/api/graph-lab/summary').status_code==503
+    app=FastAPI();install_graph_lab(app,data_path=tmp_path / 'lab')
+    client = TestClient(app)
+    assert client.get('/api/graph-lab/summary').status_code == 503
+    assert client.get('/api/graph-lab/g5/summary').status_code == 503
+    assert 'intégrité' in client.get('/graph-lab-spacy').text
+    assert client.get('/api/graph-lab/pilot').json()['status'] == 'not_run'
 def test_rules():
     assert 'negation' in flags('It is not effective.');assert 'condition' in flags('if the disease recurs');assert not flags('The patient received treatment.')
 def test_candidate_validation():

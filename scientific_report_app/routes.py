@@ -3,6 +3,7 @@ import csv
 from pathlib import Path
 from fastapi import Request
 from fastapi.responses import FileResponse
+from studio_ui.shell import page_response
 from dashboard_app.analytics import build_scope
 from network_analysis_app.routes import verified_results, RESULTS
 from rag_engine.config import BASE, D2_BASE
@@ -32,7 +33,7 @@ def install_scientific_report(app):
 
     @app.get('/scientific-report', include_in_schema=False)
     def report_page():
-        return FileResponse(WEB/'index.html', media_type='text/html')
+        return page_response(WEB / 'index.html', 'report')
 
     @app.get('/scientific-report.css', include_in_schema=False)
     def report_css():

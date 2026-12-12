@@ -38,7 +38,7 @@ function draw(){
  const v=data.stats.visible,c=data.stats.context;
  $('gx-stats').replaceChildren(kpi('Entités affichées',`${int(v.entities)} / ${int(c.entities)}`,'Dans le contexte sélectionné',true),kpi('Passages',int(c.chunks),`Budget du prompt : ${int(data.input_budget)} tokens`),kpi('Relations candidates',`${int(v.syntactic_relations)} / ${int(c.syntactic_relations)}`,'Affichées / dans le contexte'),kpi('Passages communs avec Vector',`${int(data.stats.shared_with_vector)} / ${int(c.chunks)}`,`${int(data.stats.unique_vs_vector)} absents du contexte Vector`));
  $('gx-context').replaceChildren(el('span','gx-question',data.question.question),el('span','small',`${names[data.system]} · ${labels[data.question.label]} (référence) · Route archivée : ${data.system==='graph'?'Graph':routeNames[data.route]||data.route}`));
- const href='/playground?'+new URLSearchParams({uid:data.question.uid,system:data.system});$('gx-playground').href=href;$('gx-nav-pg').href=href;
+ const href='/playground?'+new URLSearchParams({uid:data.question.uid,system:data.system});$('gx-playground').href=href;
  buildNetwork();buildLists();buildPassages();buildMethod();inspect();updateFocus();
 }
 function layout(){
@@ -80,8 +80,17 @@ function buildNetwork(){
 }
 function applyTransform(){if(viewport)viewport.setAttribute('transform',`translate(${transform.x} ${transform.y}) scale(${transform.k})`);}
 function zoom(f,x=500,y=350){const old=transform.k,k=Math.max(.55,Math.min(4.5,old*f));transform={k,x:x-(x-transform.x)*k/old,y:y-(y-transform.y)*k/old};applyTransform();}
+$('gx-canvas').addEventListener('keydown', event => {
+ const moves = {ArrowLeft: [35,0], ArrowRight: [-35,0], ArrowUp: [0,35], ArrowDown: [0,-35]};
+ if (event.target !== $('gx-canvas') || !Object.hasOwn(moves, event.key)) return;
+ event.preventDefault();
+ const [x,y] = moves[event.key];
+ transform.x += x;
+ transform.y += y;
+ applyTransform();
+});
 function svgPoint(e){const c=$('gx-canvas'),matrix=c.getScreenCTM();if(!matrix)return {x:500,y:350};return new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());}
-$('gx-canvas').addEventListener('wheel',e=>{if(!data)return;e.preventDefault();const p=svgPoint(e);zoom(e.deltaY<0?1.14:1/1.14,p.x,p.y);},{passive:false});
+$('gx-canvas').addEventListener('wheel',e=>{if(!data||!e.ctrlKey)return;e.preventDefault();const p=svgPoint(e);zoom(e.deltaY<0?1.14:1/1.14,p.x,p.y);},{passive:false});
 $('gx-canvas').addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('.gx-graph-node,.gx-graph-edge'))return;const p=svgPoint(e);drag={id:e.pointerId,p,x:transform.x,y:transform.y};$('gx-canvas').setPointerCapture(e.pointerId);});
 $('gx-canvas').addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const p=svgPoint(e);transform.x=drag.x+p.x-drag.p.x;transform.y=drag.y+p.y-drag.p.y;applyTransform();});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])$('gx-canvas').addEventListener(event,()=>{drag=null;});
@@ -96,6 +105,31 @@ function buildLists(){
  for(const e of rels){const b=action('',()=>select('edge',e.id),'gx-detail-button');b.append(el('span','',nodes.get(e.from).label+' → '),el('span','gx-relation-text',e.relation),el('span','',' → '+nodes.get(e.to).label),el('small','',`${sources.get(e.chunk_id).source_id} · ${e.evidence}`));b.setAttribute('aria-pressed','false');es.append(b);edgeButtons.set(e.id,b);}
 }
 function select(kind,id){selected={kind,id};inspect();updateFocus();}
+function edgeEnabled(edge) {
+ return $(edge.kind === 'mention' ? 'gx-mentions' : 'gx-relations').checked;
+}
+function neighborList(center, edges) {
+ const neighbors = new Map();
+ for (const edge of edges) {
+  const id = edge.from === center.id ? edge.to : edge.from;
+  if (id !== center.id) neighbors.set(id, nodes.get(id));
+ }
+ if (!neighbors.size) return el('p', 'small', 'Aucun voisin visible avec ces filtres.');
+ const list = el('details', 'gx-neighbors');
+ list.open = true;
+ list.append(el('summary', '', `Voisins du sous-graphe (${neighbors.size})`));
+ const ordered = [...neighbors.values()].sort((a, b) => title(a).localeCompare(title(b), 'fr'));
+ for (const neighbor of ordered) {
+  const name = title(neighbor);
+  const button = action(name, () => {
+   select('node', neighbor.id);
+   $('gx-inspector').querySelector('h3').focus({preventScroll:true});
+  }, 'gx-detail-button');
+  button.append(el('small', '', neighbor.kind === 'chunk' ? 'Passage' : neighbor.source));
+  list.append(button);
+ }
+ return list;
+}
 function updateFocus(){
  if(!data)return;const query=$('gx-node-search').value.trim().toLowerCase(),allowM=$('gx-mentions').checked,allowR=$('gx-relations').checked;
  const visibleEdges=data.edges.filter(e=>e.kind==='mention'?allowM:allowR),matches=new Set(data.nodes.filter(n=>!query||`${title(n)} ${n.label} ${n.source} ${n.entity_type||''}`.toLowerCase().includes(query)).map(n=>n.id)),active=new Set(matches);
@@ -114,14 +148,17 @@ function evidenceBox(edge){
 }
 function goPassage(chunkId){const s=sources.get(chunkId);const d=$('gx-passage-'+s.source_id);if(d){d.open=true;d.scrollIntoView({block:'nearest'});d.querySelector('summary').focus({preventScroll:true});}}
 function inspect(){
- const p=$('gx-inspector');p.replaceChildren(el('h3','','Inspecteur'));
+ const p=$('gx-inspector');
+ const heading=el('h3','', selected?.kind==='node' ? 'Inspecteur · '+title(nodes.get(selected.id)) : 'Inspecteur');
+ heading.tabIndex=-1;
+ p.replaceChildren(heading);
  if(!selected){p.append(el('p','gx-title','Explorer une preuve'),el('p','','Sélectionne une entité, un passage ou une relation. Les phrases et mentions sont issues des archives originales.'),el('p','small','Les liens orange indiquent des relations syntaxiques candidates, non des faits validés. Les nœuds bleus sont les passages réellement fournis au LLM.'));return;}
  p.append(action('Effacer la sélection',()=>{selected=null;inspect();updateFocus();}));
  if(selected.kind==='node'){
-  const n=nodes.get(selected.id),edges=data.edges.filter(e=>e.from===n.id||e.to===n.id);p.append(el('p','gx-title',title(n)),tag(n.kind==='chunk'?'Passage':'Entité · '+n.entity_type),el('p','small','Document : '+n.source));
+  const n=nodes.get(selected.id),edges=data.edges.filter(e=>(e.from===n.id||e.to===n.id)&&edgeEnabled(e));p.append(tag(n.kind==='chunk'?'Passage':'Entité · '+n.entity_type),el('p','small','Document : '+n.source));
   if(n.kind==='chunk'){const s=sources.get(n.chunk_id);p.append(el('p','small',n.chunk_id),el('p','',`Rang archivé : ${s.rank} · ${s.selected_by.includes('vector')?'Présent aussi dans Vector RAG':'Absent du contexte Vector RAG'}`),action('Lire le passage complet',()=>goPassage(n.chunk_id)));}
   else p.append(el('p','',`${n.context_mention_chunks} passage(s) du contexte mentionnent cette entité. Les entités sont définies par document.`));
-  p.append(el('h4','','Arêtes affichées · '+edges.length));
+  p.append(neighborList(n, edges), el('h4','','Arêtes affichées · '+edges.length));
   for(const e of edges){const b=action(e.kind==='mention'?`Mention · ${sources.get(e.chunk_id).source_id} · ${e.evidence}`:`${nodes.get(e.from).label} → ${e.relation} → ${nodes.get(e.to).label}`,()=>select('edge',e.id),'gx-detail-button');p.append(b);}
   if(!edges.length)p.append(el('p','small','Aucune arête vers un nœud affiché.'));
  }else{
@@ -140,5 +177,7 @@ function buildMethod(){
  $('gx-method').replaceChildren(el('p','','Les paramètres PPR sont ceux du protocole figé. Les scores, les graines effectivement choisies et le parcours individuel ne sont pas archivés dans ces traces. La disposition et le filtre d’entités sont uniquement des choix de visualisation.'),grid,el('p','note','Le sous-graphe est reconstruit avec le constructeur original à partir des passages finaux de chaque architecture, y compris les baselines vectorielles. Cela ne signifie pas que celles-ci ont utilisé le graphe pour récupérer leurs passages. Aucune inférence en direct.'));
 }
 for(const id of ['gx-domain','gx-label'])$(id).addEventListener('change',()=>filter());$('gx-search').addEventListener('input',()=>filter());for(const id of ['gx-question','gx-system','gx-limit','gx-selection'])$(id).addEventListener('change',load);
-$('gx-node-search').addEventListener('input',updateFocus);$('gx-mentions').addEventListener('change',updateFocus);$('gx-relations').addEventListener('change',updateFocus);
+$('gx-node-search').addEventListener('input',updateFocus);for (const key of ['gx-mentions', 'gx-relations']) {
+ $(key).addEventListener('change', () => { if (data) { inspect(); updateFocus(); } });
+}
 (async()=>{try{all=(await api('/api/questions')).questions;filter(true);}catch(e){err('Impossible de charger les questions : '+e.message);$('gx-count').textContent='Indisponible';}})();

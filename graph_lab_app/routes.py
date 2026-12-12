@@ -1,11 +1,12 @@
 """Local read-only endpoints. Never reveal reserved benchmark questions or gold labels."""
-import csv,io,json,sqlite3,threading
+import csv,hashlib,io,json,sqlite3,threading
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal
 from fastapi import HTTPException,Query
 from fastapi.responses import FileResponse,Response
-from .protocol import BUNDLE_SHA,VERSION,sha,fingerprint
+from .protocol import BUNDLE_SHA,VERSION,fingerprint
+from studio_ui.shell import LAB_SECTIONS, page_response, section_links
 WEB=Path(__file__).resolve().parent/'web'
 DATA=Path(__file__).resolve().parents[1]/'data'/'graph_lab_v1'
 Domain=Literal['novel','medical','all']
@@ -19,7 +20,9 @@ class Lab:
                 m=json.loads(paths[0].read_text(encoding='utf-8'))
                 if m['source_sha256']!=BUNDLE_SHA or m['version']!=VERSION or set(m['files'])!={'summary.json','lab.sqlite'}:raise ValueError('Manifeste incompatible')
                 for p in paths[1:]:
-                    if sha(p.read_bytes())!=m['files'][p.name]:raise ValueError('Empreinte incompatible')
+                    with p.open('rb') as resource:
+                        if hashlib.file_digest(resource, 'sha256').hexdigest() != m['files'][p.name]:
+                            raise ValueError('Empreinte incompatible')
                 s=json.loads(paths[1].read_text(encoding='utf-8'));p=s['protocol'];h=p['fingerprint']
                 if h!=m['protocol_sha256'] or h!=fingerprint({k:v for k,v in p.items() if k!='fingerprint'}):raise ValueError('Protocole incompatible')
                 self.cache=s;self.signature=sig;return s
@@ -55,10 +58,12 @@ class Lab:
 
 def install_graph_lab(app,*,data_path=DATA):
     lab=Lab(data_path)
-    from .spacy_enriched import install_enriched
+    from .enriched_web import install_enriched
     install_enriched(app, data_path=Path(data_path).parent / "graph_lab_spacy_v1")
     @app.get('/graph-lab',include_in_schema=False)
-    def page():return FileResponse(WEB/'index.html',media_type='text/html')
+    def page():
+        template = (WEB / 'index.html').read_text(encoding='utf-8')
+        return page_response(template.replace('<!-- studio:lab-sections -->', section_links('Graph Lab', LAB_SECTIONS)), 'lab')
     @app.get('/graph-lab.js',include_in_schema=False)
     def js():return FileResponse(WEB/'lab.js',media_type='application/javascript')
     @app.get('/graph-lab.css',include_in_schema=False)

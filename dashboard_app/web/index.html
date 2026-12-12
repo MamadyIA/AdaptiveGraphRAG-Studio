@@ -5,37 +5,19 @@
 <title>AdaptiveGraphRAG Studio | Observatoire scientifique</title>
 <link rel="stylesheet" href="/dashboard.css">
 <link rel="stylesheet" href="/playground.css">
-<script src="/dashboard.js" defer></script>
+<script type="module" src="/dashboard.js"></script>
+<!-- studio:assets -->
 </head>
 <body>
-<a class="skip" href="#main">Aller au contenu</a>
-<div class="shell">
-<aside class="sidebar">
-  <div class="brand"><span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 36 36"><path d="M9 10L27 12 19 27 9 10M9 10L19 17 27 12M19 17V27"/><circle cx="9" cy="10" r="3"/><circle cx="27" cy="12" r="3"/><circle cx="19" cy="27" r="3"/><circle cx="19" cy="17" r="3"/></svg></span><div><strong>AdaptiveGraphRAG</strong><span>STUDIO · v1.0.0</span></div></div>
-  <p class="nav-label">RECHERCHE</p>
-  <nav aria-label="Sections du tableau de bord">
-    <button data-page="overview" class="active" aria-current="page"><span class="nav-icon">&#9638;</span> Vue d’ensemble</button>
-    <button data-page="performance"><span class="nav-icon">&#9645;</span> Performances</button>
-    <button data-page="routing"><span class="nav-icon">&#8644;</span> Routage & ablation</button>
-    <button data-page="statistics"><span class="nav-icon">&#8596;</span> Analyse statistique</button>
-    <button data-page="classification"><span class="nav-icon">&#9673;</span> Classification</button>
-    <button data-page="semantic"><span class="nav-icon">&#10003;</span> Analyse sémantique</button>
-    <a class="studio-nav-link" href="/playground"><span class="nav-icon" aria-hidden="true">&#9655;</span> RAG Playground</a>
-    <a class="studio-nav-link" href="/graph-explorer"><span class="nav-icon" aria-hidden="true">&#9678;</span> Knowledge Graph Explorer</a>
-    <button data-page="method"><span class="nav-icon">&#8801;</span> Méthodologie</button>
-      <a class="studio-nav-link" href="/network-analysis"><span class="nav-icon" aria-hidden="true">&#9678;</span> Analyse du réseau</a>
-<a class="studio-nav-link" href="/scientific-report"><span class="nav-icon" aria-hidden="true">▤</span> Rapport scientifique</a>
-  <a class="studio-nav-link" href="/graph-lab">Graph Lab · Graphes enrichis</a>
-</nav>
-  <div class="sidebar-bottom"><span class="status-dot"></span> Rejeu local · CPU<br><small>Recherche privée. Pas d’accès public.</small><a href="/docs" target="_blank" rel="noopener">Documentation API ↗</a></div>
-</aside>
-<div class="workspace">
-<header class="topbar"><div><span class="breadcrumb">Studio / Expérimentation</span></div><span class="local-tag"><span class="status-dot"></span> Campagne figée</span></header>
+<!-- studio:shell -->
 <main id="main" tabindex="-1">
-<div class="page-head"><div><p id="eyebrow" class="eyebrow">OBSERVATOIRE SCIENTIFIQUE</p><h1 id="page-title">Vue d’ensemble</h1><p id="subtitle">Comprendre le compromis qualité–coût de notre système adaptatif.</p></div><button id="export" class="secondary-button" hidden>Exporter le CSV</button></div>
+
+<div class="page-head"><div><p id="eyebrow" class="eyebrow">ESPACE SCIENTIFIQUE</p><h1 id="page-title">Vue d’ensemble</h1><p id="subtitle">Corpus, campagne de rejeu et ressources graphes du poste local.</p></div><button id="export" class="secondary-button" hidden>Exporter le CSV</button></div>
 <div id="filters" class="filters" hidden><div><label for="domain">Domaine</label><select id="domain"><option value="">Tous les domaines</option><option value="novel">Littéraire (Novel)</option><option value="medical">Médical (Medical)</option></select></div><div><label for="complexity">Complexité</label><select id="complexity"><option value="">Toutes les catégories</option><option value="fact_retrieval">Fact Retrieval</option><option value="complex_reasoning">Complex Reasoning</option><option value="contextual_summarize">Contextual Summarize</option><option value="creative_generation">Creative Generation</option></select></div><span id="scope-note" class="scope-note"></span></div>
 <div id="error" role="alert" hidden></div><div id="loading" role="status" class="loading">Chargement des résultats vérifiés…</div>
 <div id="content" aria-live="polite"></div>
 <footer>AdaptiveGraphRAG · Recherche Master 2 IA · Données expérimentales figées · Aucune génération en direct</footer>
-</main></div></div>
-</body></html>
+</main>
+<!-- studio:end -->
+</body>
+</html>

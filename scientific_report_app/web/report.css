@@ -33,7 +33,7 @@
 .arch-offline>div{background:#f0f5f9;border-style:dashed}
 .arch-offline b,.arch-stage b,.arch-branch strong,.arch-output b{display:block;font-size:12px;color:#183c58;margin-bottom:4px}
 .arch-offline small,.arch-stage small,.arch-branch small,.arch-output small{display:block;font-size:11px;line-height:1.45;color:#40596d}
-.arch-divider{display:flex;justify-content:center;align-items:center;gap:12px;font-size:10px;color:#667b8d;margin:6px 0 9px}
+.arch-divider{display:flex;justify-content:center;align-items:center;gap:12px;font-size:10px;color:#4d6579;margin:6px 0 9px}
 .arch-divider span{font-size:15px;color:#7993a9}
 .arch-stage{display:grid;grid-template-columns:1fr 16px 1fr 16px 1fr;align-items:stretch;gap:4px}
 .arch-stage>span{align-self:center;text-align:center;color:#7792a9;font-size:17px}
