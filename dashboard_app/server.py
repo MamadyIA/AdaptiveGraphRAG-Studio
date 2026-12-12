@@ -9,6 +9,7 @@ from playground_app.routes import install_playground
 from graph_explorer_app.routes import install_graph_explorer
 from network_analysis_app.routes import install_network_analysis
 from scientific_report_app.routes import install_scientific_report
+from graph_lab_app.routes import install_graph_lab
 
 WEB = Path(__file__).resolve().parent / 'web'
 
@@ -58,6 +59,7 @@ def create_app(bundle_path=None, *, store=None, testing=False):
     install_graph_explorer(app)
     install_network_analysis(app)
     install_scientific_report(app)
+    install_graph_lab(app)
     return app
 
 app=create_app()

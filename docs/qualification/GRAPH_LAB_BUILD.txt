@@ -1,0 +1,14 @@
+Graphe construit: 190003 noeuds catalogue; 605848 liens typés; unités 73644
+novel G0 nodes 97920 edges 193033 iterations 104 converged 40 / 40
+novel G1 nodes 97920 edges 198223 iterations 98 converged 40 / 40
+novel G2 nodes 97920 edges 196578 iterations 100 converged 40 / 40
+novel G3 nodes 157118 edges 471806 iterations 88 converged 40 / 40
+novel G4 nodes 161250 edges 484202 iterations 87 converged 40 / 40
+medical G0 nodes 10479 edges 41900 iterations 104 converged 40 / 40
+medical G1 nodes 10479 edges 42963 iterations 98 converged 40 / 40
+medical G2 nodes 10479 edges 42759 iterations 99 converged 40 / 40
+medical G3 nodes 24925 edges 111065 iterations 76 converged 40 / 40
+medical G4 nodes 26396 edges 115478 iterations 74 converged 40 / 40
+Construction terminée: data/graph_lab_v1
+
+Qualification : 8 tests Graph Lab et 20 tests Dashboard passes sur reconstruction Linux. Verification syntaxique JavaScript Node reussie. Relecture du Parquet original avec lecteur de recuperation Linux : sortie identique, 274354 mentions, 7939 preuves et 5092 textes de contexte verifies. Chromium : navigation localhost bloquee par environnement ; rendu hors ligne avec reponses reelles de FastAPI, transport fetch simule : filtres domaine/categorie, selection de passage, filtre audit et pagination passes ; capture visuelle inspectee. Aucun appel au LLM local.
