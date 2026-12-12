@@ -1,0 +1,116 @@
+[
+  {
+    "name": "Accueil · clair",
+    "violations": [],
+    "manual": [
+      {
+        "id": "color-contrast",
+        "nodes": 52
+      }
+    ]
+  },
+  {
+    "name": "Accueil · sombre",
+    "violations": [],
+    "manual": [
+      {
+        "id": "color-contrast",
+        "nodes": 52
+      }
+    ]
+  },
+  {
+    "name": "Graph Lab · comparaison",
+    "violations": [],
+    "manual": [
+      {
+        "id": "color-contrast",
+        "nodes": 30
+      }
+    ]
+  },
+  {
+    "name": "G5 · preuve ouverte",
+    "violations": [],
+    "manual": [
+      {
+        "id": "color-contrast",
+        "nodes": 18
+      }
+    ]
+  },
+  {
+    "name": "Playground · clair",
+    "violations": [],
+    "manual": [
+      {
+        "id": "color-contrast",
+        "nodes": 18
+      }
+    ]
+  },
+  {
+    "name": "Playground · sombre",
+    "violations": [],
+    "manual": [
+      {
+        "id": "color-contrast",
+        "nodes": 18
+      }
+    ]
+  },
+  {
+    "name": "Explorateur · clair",
+    "violations": [],
+    "manual": [
+      {
+        "id": "color-contrast",
+        "nodes": 54
+      }
+    ]
+  },
+  {
+    "name": "Explorateur · sombre",
+    "violations": [],
+    "manual": [
+      {
+        "id": "color-contrast",
+        "nodes": 54
+      }
+    ]
+  },
+  {
+    "name": "Topologie",
+    "violations": [],
+    "manual": [
+      {
+        "id": "color-contrast",
+        "nodes": 30
+      }
+    ]
+  },
+  {
+    "name": "Rapport",
+    "violations": [],
+    "manual": [
+      {
+        "id": "aria-prohibited-attr",
+        "nodes": 47
+      },
+      {
+        "id": "color-contrast",
+        "nodes": 94
+      }
+    ]
+  },
+  {
+    "name": "Accueil · tablette",
+    "violations": [],
+    "manual": [
+      {
+        "id": "color-contrast",
+        "nodes": 35
+      }
+    ]
+  }
+]

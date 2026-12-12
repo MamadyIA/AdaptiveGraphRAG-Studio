@@ -27,7 +27,7 @@ Le lanceur ne démarre qu'un service à la fois. Pour revenir au menu, appuyer s
 
 | Choix | Fonction | Adresse / port |
 |---|---|---|
-| 1 | Dashboard, Playground, Graph Explorer, Analyse du réseau, Rapport scientifique | [Dashboard](http://127.0.0.1:8000/) |
+| 1 | Accueil, Playground, Explorateur, Topologie, Graph Lab G0–G5, Rapport | [Dashboard](http://127.0.0.1:8000/) |
 | 2 | Inférence D2 réelle sur CPU | [RAG Live](http://127.0.0.1:8003/) |
 | 3 | Évaluation de test, données fictives | 8001 |
 | 4 | Collecte humaine réelle (facultative, après validation du protocole) | 8001 |
@@ -101,3 +101,7 @@ L'option `--plots` requiert Matplotlib (facultatif). Ne pas modifier `network_an
 ## Confidentialité et livraison
 
 Prototype pédagogique local, pas un service de production. Conserver le dépôt privé ; ne pas publier les corpus, modèles, réponses de référence, mappings, bases SQLite, identifiants ou exports d'évaluation. Les droits de redistribution des corpus doivent être vérifiés. Les modes évaluateurs sont isolés des écrans scientifiques ; la collecte réelle nécessite l'accord de l'encadrant, des consignes et le consentement. Consulter [le protocole de collecte](docs/history/README_PHASE6.md) et [les précautions du lanceur](docs/history/README_PHASE8.md). Les archives et notebooks de recherche, qui ne sont pas inclus dans Git, doivent rester sauvegardés à part. Ne pas exposer les serveurs sur Internet ou le réseau local.
+
+## Refonte de l’espace scientifique
+
+Consulter le [dossier UX](docs/qualification/ux/README.md) pour l’audit, les parcours, le design system, les captures et les résultats de qualification.
