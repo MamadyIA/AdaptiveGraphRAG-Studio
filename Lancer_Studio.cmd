@@ -10,7 +10,7 @@ if not exist "%STUDIO_PY%" (
 )
 fc /b requirements.txt .venv\studio-requirements.txt >nul 2>&1
 if errorlevel 1 (
-    "%STUDIO_PY%" -m pip install -r requirements.txt
+    "%STUDIO_PY%" -m pip --disable-pip-version-check install -r requirements.txt
     if errorlevel 1 goto setup_error
     copy /y requirements.txt .venv\studio-requirements.txt >nul
 )
