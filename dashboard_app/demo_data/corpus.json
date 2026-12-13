@@ -1,0 +1,8 @@
+[
+  {"id":"S01","title":"Calendrier municipal","text":"Le marché de Valbrume ouvre le samedi matin sur la place des Tilleuls.","entities":["marché de Valbrume","place des Tilleuls"]},
+  {"id":"S02","title":"Déviation piétonne","text":"Depuis la place des Tilleuls, des panneaux orientent les visiteurs vers la passerelle du Canal.","entities":["place des Tilleuls","passerelle du Canal"]},
+  {"id":"S03","title":"Travaux du Canal","text":"La passerelle du Canal est fermée le samedi. L’accès provisoire emprunte le pont de la Verrerie.","entities":["passerelle du Canal","pont de la Verrerie"]},
+  {"id":"S04","title":"Plan des accès","text":"Le pont de la Verrerie débouche sur la rue des Tanneries à proximité de l’entrée ouest.","entities":["pont de la Verrerie","rue des Tanneries"]},
+  {"id":"S05","title":"Archives municipales","text":"Les archives de Valbrume ouvrent le mercredi matin sur rendez-vous.","entities":["archives de Valbrume"]},
+  {"id":"S06","title":"Horaires du bac","text":"Le bac des Saules traverse la rivière le dimanche après-midi.","entities":["bac des Saules"]}
+]

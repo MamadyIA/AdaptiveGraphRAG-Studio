@@ -8,7 +8,9 @@ Article de référence : Xiang et al., *When to Use Graphs in RAG: A Comprehensi
 
 ## Démarrage après un clone
 
-Installer Python 3.11 ou plus. Sous Windows, ouvrir `Lancer_Studio.cmd` depuis la racine du dépôt. Le script crée `.venv` au besoin et installe les dépendances au premier lancement. Ouvrir ensuite [l’aperçu local](http://127.0.0.1:8000/). Il permet de consulter la topologie, les communautés, les centralités et la robustesse à partir des résultats versionnés. Pour arrêter le serveur, appuyer sur `Ctrl+C`.
+Installer Python 3.11 ou plus. Sous Windows, ouvrir `Lancer_Studio.cmd` depuis la racine du dépôt. Le script crée `.venv` au besoin et installe les dépendances au premier lancement. Ouvrir ensuite [la démonstration locale](http://127.0.0.1:8000/). Elle compare la recherche lexicale et une propagation PageRank sur un corpus fictif. L’analyse du réseau donne également accès aux résultats topologiques versionnés. Pour arrêter le serveur, appuyer sur `Ctrl+C`.
+
+Le corpus est livré dans [`AdaptiveGraphRAG_Studio_Demo.zip`](dashboard_app/demo_data/AdaptiveGraphRAG_Studio_Demo.zip), chargé directement depuis le clone. Les résultats de cette démonstration sont des extraits du corpus fictif. Le rapport scientifique et l’inférence sur les modèles locaux font partie du Studio complet.
 
 Sous Linux ou macOS, exécuter depuis la racine du dépôt.
 

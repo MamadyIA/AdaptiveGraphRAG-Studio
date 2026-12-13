@@ -36,6 +36,7 @@ semantic_evaluation/
 archives/
 exports/
 *.zip
+!/dashboard_app/demo_data/AdaptiveGraphRAG_Studio_Demo.zip
 *.parquet
 *.npy
 *.npz

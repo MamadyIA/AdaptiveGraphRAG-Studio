@@ -33,6 +33,7 @@ def install_network_analysis(app, *, public=False):
         template = (WEB / 'index.html').read_text(encoding='utf-8')
         page = template.replace('<!-- public-notice -->',
             '<p class="note">Mode public · Analyse topologique sur données versionnées. '
+            '<a href="/">Ouvrir la démonstration GraphRAG</a>. '
             'Le rejeu des questions et le rapport complet nécessitent l’archive originale. '
             'Voir les instructions du README.</p>')
         for start, end in (('<!-- replay-links-start -->', '<!-- replay-links-end -->'),
