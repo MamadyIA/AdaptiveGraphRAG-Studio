@@ -6,20 +6,32 @@ Conception et évaluation d'un système RAG adaptatif fondé sur la complexité 
 
 Article de référence : Xiang et al., *When to Use Graphs in RAG: A Comprehensive Analysis for Graph Retrieval-Augmented Generation*, ICLR 2026. [GraphRAG-Bench](https://github.com/GraphRAG-Bench/GraphRAG-Benchmark).
 
-## Démarrage rapide (Windows)
+## Démarrage après un clone
 
-Pour une installation déjà opérationnelle, ouvrir `Lancer_Studio.cmd`. Ne pas réinstaller les modèles ni les environnements.
+Installer Python 3.11 ou plus. Sous Windows, ouvrir `Lancer_Studio.cmd` depuis la racine du dépôt. Le script crée `.venv` au besoin et installe les dépendances au premier lancement. Ouvrir ensuite [l’aperçu local](http://127.0.0.1:8000/). Il permet de consulter la topologie, les communautés, les centralités et la robustesse à partir des résultats versionnés. Pour arrêter le serveur, appuyer sur `Ctrl+C`.
 
-Pour un nouveau checkout, Python 3.11+ et l'archive privée originale `AdaptiveGraphRAG_Studio_Resources.zip` sont nécessaires. Copier l'archive **sans l'extraire** dans `data/`. Les résultats topologiques versionnés sont nécessaires au dashboard. Depuis la racine, dans PowerShell :
+Sous Linux ou macOS, exécuter depuis la racine du dépôt.
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.txt
+.venv/bin/python run_dashboard.py --public
+```
+
+### Accès au Studio complet
+
+Le rejeu scientifique, le Playground, l’explorateur et le rapport complet utilisent l’archive privée `AdaptiveGraphRAG_Studio_Resources.zip`. Les personnes autorisées qui la détiennent peuvent la copier **sans l’extraire** à l’emplacement `data/AdaptiveGraphRAG_Studio_Resources.zip`.
+
+L’empreinte SHA-256 attendue est `fbb022ba2ad8e5287e5f2da879415bb929ea0051c06ae48502d7328b1a40793a`.
+
+Sous Windows, après l’installation des dépendances, vérifier l’archive puis lancer le Studio.
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
 .\.venv\Scripts\python.exe verify_data.py
 .\Lancer_Studio.cmd
 ```
 
-Sur Linux/macOS, utiliser `.venv/bin/python` et lancer `studio_launcher.py` (les procédures du mode direct sont documentées pour Windows). La partie scientifique en rejeu ne nécessite ni GPU ni poids LLM. Pour l'inférence locale réelle, préparer séparément `.venv_live`, les modèles BGE, le tokenizer Qwen original, le GGUF Qwen 1.5B et l'exécutable llama.cpp ; voir [le guide du mode direct](docs/history/README_PHASE7.md), en ignorant l'ancienne étape de décompression de la phase 7.
+Sous Linux ou macOS, utiliser `.venv/bin/python verify_data.py` puis `.venv/bin/python studio_launcher.py`. Le rejeu scientifique fonctionne sur CPU avec les réponses archivées. Pour l’inférence locale, préparer `.venv_live`, les modèles BGE, le tokenizer Qwen original, le GGUF Qwen 1.5B et llama.cpp. L’archive doit rester dans `data/`. [Guide du mode direct](docs/history/README_PHASE7.md)
 
 ## Utilisation
 

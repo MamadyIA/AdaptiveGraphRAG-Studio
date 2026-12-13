@@ -4,7 +4,7 @@ import hashlib
 import json
 from pathlib import Path
 from fastapi import HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from rag_engine.config import EXPECTED_BUNDLE_SHA256
 
 HERE = Path(__file__).resolve().parent
@@ -27,10 +27,25 @@ def verified_results():
             return list(csv.DictReader(f))
     return {'summary':summary,'communities':read_csv('communities.csv'),'robustness':read_csv('robustness.csv')}
 
-def install_network_analysis(app):
+def install_network_analysis(app, *, public=False):
     payload = verified_results()
+    if public:
+        template = (WEB / 'index.html').read_text(encoding='utf-8')
+        page = template.replace('<!-- public-notice -->',
+            '<p class="note">Mode public · Analyse topologique sur données versionnées. '
+            'Le rejeu des questions et le rapport complet nécessitent l’archive originale. '
+            'Voir les instructions du README.</p>')
+        for start, end in (('<!-- replay-links-start -->', '<!-- replay-links-end -->'),
+                           ('<!-- report-link-start -->', '<!-- report-link-end -->')):
+            before, _, remaining = page.partition(start)
+            _, _, after = remaining.partition(end)
+            page = before + after
+        page = page.replace('Recherche privée · CPU', 'Aperçu public · CPU')
+
     @app.get('/network-analysis',include_in_schema=False)
     def network_analysis_page():
+        if public:
+            return HTMLResponse(page)
         return FileResponse(WEB/'index.html',media_type='text/html')
     @app.get('/network-analysis.js',include_in_schema=False)
     def network_analysis_js():
