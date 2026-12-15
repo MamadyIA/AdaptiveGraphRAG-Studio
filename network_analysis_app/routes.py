@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from typing import Literal
 from fastapi import HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from studio_ui.shell import page_response
 from rag_engine.config import EXPECTED_BUNDLE_SHA256
 
@@ -31,7 +31,7 @@ def verified_results():
         raise ValueError('Topology bundle differs from Studio protocol')
     return {'summary':summary,'communities':read_csv('communities.csv'),'robustness':read_csv('robustness.csv')}
 
-def install_network_analysis(app):
+def install_network_analysis(app, *, public=False):
     payload = verified_results()
     distribution = {}
     for row in read_csv('degree_distribution.csv'):
@@ -51,6 +51,14 @@ def install_network_analysis(app):
 
     @app.get('/network-analysis',include_in_schema=False)
     def network_analysis_page():
+        if public:
+            markup = (WEB / 'index.html').read_text(encoding='utf-8')
+            header = (
+                '<a class="skip" href="#main">Aller au contenu</a>'
+                '<header class="topbar"><span>Mode public · Analyse topologique</span>'
+                '<a href="/">Démonstration GraphRAG</a></header>'
+            )
+            return HTMLResponse(markup.replace('<!-- studio:shell -->', header))
         return page_response(WEB / 'index.html', 'topology')
     @app.get('/network-analysis.js',include_in_schema=False)
     def network_analysis_js():
