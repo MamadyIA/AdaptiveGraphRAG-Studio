@@ -1,0 +1,88 @@
+{
+  "rows": 368,
+  "questions": 46,
+  "arms": [
+    "d2",
+    "d3",
+    "d3_g5",
+    "graph",
+    "rerank",
+    "unprotected_g1",
+    "unprotected_g5",
+    "vector"
+  ],
+  "physical_calls": {
+    "classifier": 230,
+    "embedding": 46,
+    "reranker": 0,
+    "ppr": 146,
+    "llm": 0
+  },
+  "budgets_and_controls_verified": true,
+  "live_cpu_pilot": [
+    {
+      "case": "4f7c7661137e208f",
+      "arm": "vector",
+      "route": "vector",
+      "observed_arm_s": 0.5484706000424922,
+      "prompt_tokens": 3863,
+      "equal_rendered_order": true
+    },
+    {
+      "case": "4f7c7661137e208f",
+      "arm": "rerank",
+      "route": "rerank",
+      "observed_arm_s": 147.43630200001644,
+      "prompt_tokens": 3872,
+      "equal_rendered_order": true
+    },
+    {
+      "case": "4f7c7661137e208f",
+      "arm": "graph",
+      "route": "graph",
+      "observed_arm_s": 1.6256783999851905,
+      "prompt_tokens": 3867,
+      "equal_rendered_order": true
+    },
+    {
+      "case": "4f7c7661137e208f",
+      "arm": "d2",
+      "route": "graph",
+      "observed_arm_s": 2.0677296000067145,
+      "prompt_tokens": 3867,
+      "equal_rendered_order": true
+    },
+    {
+      "case": "4f7c7661137e208f",
+      "arm": "d3",
+      "route": "graph",
+      "observed_arm_s": 7.384248299989849,
+      "prompt_tokens": 3863,
+      "equal_rendered_order": true
+    },
+    {
+      "case": "4f7c7661137e208f",
+      "arm": "unprotected_g1",
+      "route": "graph",
+      "observed_arm_s": 6.376838599971961,
+      "prompt_tokens": 3867,
+      "equal_rendered_order": true
+    },
+    {
+      "case": "4f7c7661137e208f",
+      "arm": "unprotected_g5",
+      "route": "graph",
+      "observed_arm_s": 2.466036300000269,
+      "prompt_tokens": 3867,
+      "equal_rendered_order": true
+    },
+    {
+      "case": "4f7c7661137e208f",
+      "arm": "d3_g5",
+      "route": "graph",
+      "observed_arm_s": 9.791877600015141,
+      "prompt_tokens": 3863,
+      "equal_rendered_order": true
+    }
+  ]
+}

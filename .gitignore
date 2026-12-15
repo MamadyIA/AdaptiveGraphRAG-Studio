@@ -3,8 +3,6 @@ __pycache__/
 .pytest_cache/
 *.pyc
 .env
-data/*
-!data/README.md
 
 # Python environments
 .venv/
@@ -86,3 +84,16 @@ dist/
 build/
 
 /.studio_launcher.lock
+
+# Raw qualification evidence and research intermediates
+retrieval_private.json
+relations_annotees.csv
+/qualification_local/
+
+# Allow only the selected D3 aggregate exports.
+!/docs/qualification/AGR-D3-FINAL/results/
+/docs/qualification/AGR-D3-FINAL/results/*
+!/docs/qualification/AGR-D3-FINAL/results/checks.json
+!/docs/qualification/AGR-D3-FINAL/results/generation_results.json
+!/docs/qualification/AGR-D3-FINAL/results/generation_summary.json
+!/docs/qualification/AGR-D3-FINAL/results/retrieval_summary.json

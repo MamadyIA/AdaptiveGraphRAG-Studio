@@ -1,0 +1,115 @@
+{
+  "algorithm_sha256": "b8600dcd12968251cfcd512094b56f1321a04682fc680eb2f7c5875a1c0b133f",
+  "configuration": 0,
+  "development": [
+    "02b39214e5630291",
+    "0611996ddc8977ac",
+    "06a6ddb2ce75aae6",
+    "11eaaafb4827bf43",
+    "1290622ef50a06e5",
+    "14f1a168005519bf",
+    "20baaac01be8d2ba",
+    "227e18bccdcf971e",
+    "241ec42b1deced18",
+    "2b4c110ec1145726",
+    "2bbe0b7848f37db2",
+    "67e80b8f441d67e8",
+    "690e3dfc60ea53e7",
+    "696fede093d0d19a",
+    "76201353557c7ce2",
+    "829618c88a4fd0c6"
+  ],
+  "embedding_revision": "a5beb1e3e68b9ab74eb54cfd186867f64f240e1a",
+  "evaluation": [
+    "2fe37ef888aa18c1",
+    "4f7c7661137e208f",
+    "5622f31c23f3e21e",
+    "57493cae08c89c00",
+    "6ac055c31801ecd5",
+    "6ec3c54e37e5f2a7",
+    "75d3af260ebdb3b7",
+    "7707b331ef9c2bf0",
+    "79d90215a12009c2",
+    "7d278550d5f5615b",
+    "8755cbcad971230d",
+    "8cc7947aad74d5c6",
+    "90846a0e10091695",
+    "92000b05351a1bff",
+    "92d9f23c207c3923",
+    "9677e814dd0810c2",
+    "9ba644110f5c3a39",
+    "9c1dbdb2ed04bcae",
+    "9c45f30aebdafa87",
+    "a15aa691029fe39c",
+    "a82bf5c32b728d58",
+    "a9432777d345b872",
+    "ab5e337aff4ee59d",
+    "b24af92e22b2476d",
+    "b458562c3a335efe",
+    "b6afbba0a2170bc4",
+    "b93e0e9d22bc6637",
+    "be1062c36cbee2e9",
+    "be4b45a742c7e7d9",
+    "c08b732877e671c2",
+    "c74dc2cb1d320ca1",
+    "ca47f6fbfade1a3b",
+    "ccaf5eee0fde4e81",
+    "d3e85b99f9a15022",
+    "d631469e05c080ed",
+    "da692c9a1f954159",
+    "dd8b38b61cd8b12d",
+    "e2fdffad6b5e2fec",
+    "e31fcdf96170f2f9",
+    "eeb27c3b14b1a641",
+    "eee04a04fe6db304",
+    "ef02e5943c27d77e",
+    "f48f4e30b7cdad91",
+    "f5422ba150c9db56",
+    "fb2bb19098d9295d",
+    "fdca422c95b9622b"
+  ],
+  "evaluation_reference_access": "after all rankings are frozen",
+  "feasibility_sha256": "95b31720e6d143fd24c9b9d041ea37c83fff46b37e1d38516f1769c5ce32b4a8",
+  "nohub_source_sha256": "335b130cc57023c5816a4d09b7ae84d0375683349be17a332f4d65e12c02af63",
+  "scikit_ner": "3.8.0",
+  "sensitivity": [
+    [
+      0.55,
+      0.9,
+      0.025
+    ],
+    [
+      0.45,
+      0.9,
+      0.025
+    ],
+    [
+      0.65,
+      0.9,
+      0.025
+    ],
+    [
+      0.55,
+      0.5,
+      0.025
+    ],
+    [
+      0.55,
+      0.9,
+      0
+    ],
+    [
+      0.55,
+      0.9,
+      0.05
+    ]
+  ],
+  "thresholds": [
+    0.55,
+    0.9,
+    0.025
+  ],
+  "w_distinct": 40,
+  "w_rows": 250,
+  "wall_deadline_ms": 2000
+}

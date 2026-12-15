@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Démonstration V2 | AdaptiveGraphRAG Studio</title>
+  <!-- studio:assets -->
+  <link rel="stylesheet" href="/v2/v2.css">
+  <script src="/v2/v2.js" defer></script>
+</head>
+<body>
+  <!-- studio:shell -->
+  <main id="main" class="v2" tabindex="-1">
+    <header class="v2-heading">
+      <div><h1>Démonstration V2</h1><p>Observer le rôle du réseau dans la récupération de passages. ET25 sert de référence.</p></div>
+      <a href="/graph-lab-spacy">Explorer le graphe G5 complet</a>
+    </header>
+
+    <div class="v2-switch" role="group" aria-label="Source des résultats">
+      <button type="button" id="archive-mode" aria-pressed="true" aria-controls="archive-view">Résultats archivés</button>
+      <button type="button" id="live-mode" aria-pressed="false" aria-controls="live-view">Exécution interactive</button>
+    </div>
+
+    <form id="selection" class="v2-selection">
+      <label>Domaine<select id="domain"><option value="all">Tous les domaines</option><option value="novel">Romans</option><option value="medical">Médical</option></select></label>
+      <label>Cas historique<select id="case" required disabled></select></label>
+      <label>Configuration<select id="arm"><option value="V">V · Vectoriel</option><option value="E" selected>E · ET25</option><option value="P">P · PPR global</option><option value="W">W · Direct élargi</option><option value="G">G · Exploration G5</option><option value="G-noHub">G-noHub · Sans pénalité de degré</option></select></label>
+      <button type="submit" id="execute" hidden disabled>Exécuter ce cas</button>
+    </form>
+    <p id="message" class="v2-message" role="status" aria-live="polite">Vérification des exports scientifiques…</p>
+
+    <section id="archive-view" aria-label="Résultats scientifiques archivés">
+      <div class="v2-headline" id="headline" aria-label="Bilan de l’expérience"></div>
+      <div class="v2-study">
+        <section class="v2-paper" aria-labelledby="chart-title">
+          <div class="v2-panel-heading"><h2 id="chart-title">Comparaison des six configurations</h2>
+            <label class="v2-inline-label">Indicateur<select id="metric"><option value="lexical_rendered">Lexical · contexte rendu</option><option value="lexical_at_10">Lexical · top 10</option><option value="ms">Latence médiane</option></select></label>
+          </div>
+          <svg id="archive-chart" viewBox="0 0 620 280" role="img" aria-label="Comparaison des configurations archivées"></svg>
+          <p id="chart-caption" class="v2-muted"></p>
+        </section>
+        <section class="v2-paper v2-contrast" aria-labelledby="contrast-title">
+          <h2 id="contrast-title">G face à W</h2>
+          <p id="primary-result"></p>
+          <table><thead><tr><th scope="col">Périmètre</th><th scope="col">Gains</th><th scope="col">Égalités</th><th scope="col">Pertes</th></tr></thead><tbody id="contrasts"></tbody></table>
+          <p class="v2-muted">La couverture est un proxy lexical. Recall@10, MRR et DCG@5 sont indisponibles pour ce lot historique.</p>
+        </section>
+      </div>
+      <section class="v2-paper v2-case" aria-labelledby="aggregate-title">
+        <h2 id="aggregate-title">Couverture, déclenchements et admissions</h2>
+        <div class="v2-scroll" id="arm-summary" role="region" aria-label="Tableau des six configurations" tabindex="0"></div>
+      </section>
+      <section class="v2-paper v2-case" aria-labelledby="case-title">
+        <div class="v2-panel-heading"><h2 id="case-title">Trace du cas sélectionné</h2><p id="archived-origin" class="v2-origin">Archive scientifique</p></div>
+        <div id="archive-trace"></div>
+        <details><summary>Classements des six configurations sur ce cas</summary><div class="v2-scroll" id="rank-comparison" role="region" aria-label="Rangs archivés" tabindex="0"></div></details>
+      </section>
+      <section class="v2-paper v2-case" aria-labelledby="topology-title">
+        <h2 id="topology-title">Structure du graphe G5</h2>
+        <div class="v2-scroll" id="topology" role="region" aria-label="Mesures topologiques G5" tabindex="0"></div>
+        <p class="v2-muted">Les degrés comptent les voisins distincts. Les composantes sont confinées à leurs documents.</p>
+      </section>
+    </section>
+
+    <section id="live-view" aria-label="Exécution interactive de récupération" hidden>
+      <p class="v2-origin">Exécution locale · hors résultats scientifiques</p>
+      <div class="v2-paper" id="live-empty"><h2>Observer une exécution</h2><p>Sélectionnez un cas historique et un bras. Le premier chargement CPU peut prendre jusqu’à trois minutes. Ce mode affiche la récupération et les traces disponibles, sans produire de réponse générée.</p></div>
+      <div id="live-result" hidden>
+        <h2 id="live-question" lang="en"></h2>
+        <div class="v2-graph-layout">
+          <section class="v2-graph" aria-labelledby="graph-title">
+            <div class="v2-panel-heading"><h3 id="graph-title">Réseau du cas</h3><p id="graph-count"></p></div>
+            <svg id="graph" viewBox="0 0 720 460" role="group" aria-label="Graphe interactif du cas"></svg>
+            <ul class="v2-legend" aria-label="Légende du graphe">
+              <li><i class="seed"></i> Graine</li><li><i class="hub"></i> Hub (99e centile)</li><li><i class="ranked"></i> Passage classé</li>
+              <li><i class="traversed"></i> Chemin tracé</li><li><i class="neighbor"></i> Voisinage structurel</li>
+            </ul>
+          </section>
+          <aside class="v2-paper v2-inspector"><h3>Nœud sélectionné</h3><div id="node-detail" aria-live="polite"></div><h3>Chemins disponibles</h3><div id="path-list"></div></aside>
+        </div>
+        <section class="v2-paper v2-case" aria-labelledby="live-trace-title"><h3 id="live-trace-title">Décision et admission</h3><div id="live-trace"></div></section>
+        <section class="v2-paper v2-case" aria-labelledby="live-passages-title"><h3 id="live-passages-title">Passages récupérés</h3><ol id="live-passages"></ol></section>
+      </div>
+    </section>
+
+    <section class="v2-walkthrough" aria-labelledby="guide-title">
+      <h2 id="guide-title">Parcours de présentation</h2>
+      <button type="button" data-demo="baseline"><strong>Comparer ET25 et PPR</strong><span>Suivre le classement avant et après propagation.</span></button>
+      <button type="button" data-demo="hub"><strong>Examiner une exploration G5</strong><span>Partir d’une graine, suivre deux sauts et lire la censure.</span></button>
+      <button type="button" data-demo="fallback"><strong>Expliquer un retour à ET25</strong><span>Lire les rejets et distinguer exploration et admission.</span></button>
+    </section>
+  </main>
+  <!-- studio:end -->
+</body>
+</html>

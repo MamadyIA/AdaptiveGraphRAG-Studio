@@ -264,7 +264,7 @@ def start_mode(key: str, closed_export: Path | None = None, *, open_browser=True
     elif closed_export is not None:
         raise ValueError('Export reserve au mode cloture.')
     mode = MODES[key]
-    url = f'http://127.0.0.1:{mode.port}/'
+    url = f'http://127.0.0.1:{mode.port}/' + ('overview' if key == 'dashboard' else '')
     print(f'\nDemarrage : {mode.title}', flush=True)
     if key == 'live':
         print('Le port 8080 doit rester libre : le moteur demarrera lui-meme llama.cpp.', flush=True)

@@ -1,9 +1,11 @@
 """Read-only report using existing verified data; no question or annotation IDs."""
 import csv
 from pathlib import Path
+from typing import Literal
 from fastapi import Request
 from fastapi.responses import FileResponse
-from dashboard_app.analytics import build_scope
+from studio_ui.shell import page_response
+from dashboard_app.analytics import cached_scope
 from network_analysis_app.routes import verified_results, RESULTS
 from rag_engine.config import BASE, D2_BASE
 
@@ -32,7 +34,7 @@ def install_scientific_report(app):
 
     @app.get('/scientific-report', include_in_schema=False)
     def report_page():
-        return FileResponse(WEB/'index.html', media_type='text/html')
+        return page_response(WEB / 'index.html', 'report')
 
     @app.get('/scientific-report.css', include_in_schema=False)
     def report_css():
@@ -43,14 +45,12 @@ def install_scientific_report(app):
         return FileResponse(WEB/'report.js', media_type='application/javascript')
 
     @app.get('/api/scientific-report')
-    def report_data(request: Request):
+    def report_data(request: Request, projection: Literal['complete', 'rapport'] = 'complete'):
         store = request.app.state.store
-        cache = request.app.state.dashboard_cache
-        if (None,None) not in cache:
-            cache[(None,None)] = build_scope(store)
+        scope = cached_scope(store, request.app.state.dashboard_cache, report=projection == 'rapport')
         a = store.audit()
         return {
-            'scope': cache[(None,None)],
+            'scope': scope,
             'classification': [{k:r[k] for k in ('model','split','n','accuracy','macro_f1')}
                                for r in store.summaries['classification_validation']],
             'protocol': {'questions':a['questions'], 'observations':a['generations'],

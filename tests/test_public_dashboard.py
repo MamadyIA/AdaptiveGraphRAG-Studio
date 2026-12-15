@@ -12,6 +12,8 @@ def test_public_preview_uses_only_versioned_topology():
         assert page.status_code == 200
         assert page.url.path == '/network-analysis'
         assert 'Mode public' in page.text
+        assert 'href="/"' in page.text
+        assert 'href="/overview"' not in page.text
         assert 'href="/playground"' not in page.text
         assert 'href="/scientific-report"' not in page.text
         for path in ('/dashboard.css', '/playground.css', '/network-analysis.css', '/network-analysis.js',
@@ -20,6 +22,7 @@ def test_public_preview_uses_only_versioned_topology():
         topology = client.get('/api/network-analysis').json()
         assert topology['summary']['raw']['nodes'] > 0
         assert topology['communities'] and topology['robustness']
+        assert client.get('/api/network-analysis/degrees').json()['points']
         assert client.get('/api/questions').status_code == 404
 
 
