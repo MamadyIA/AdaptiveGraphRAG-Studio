@@ -1,0 +1,30 @@
+{
+  "medical": {
+    "components": 1,
+    "degree_median": 2.0,
+    "degree_p95": 57.0,
+    "degree_p99": 72.0,
+    "documents": 1,
+    "isolated": 0,
+    "largest_component": 10479,
+    "max_degree": 684,
+    "mention_pairs": 41900,
+    "nodes": 10479,
+    "relation_pairs": 5200,
+    "simple_edges": 47100
+  },
+  "novel": {
+    "components": 20,
+    "degree_median": 2.0,
+    "degree_p95": 16.0,
+    "degree_p99": 62.0,
+    "documents": 20,
+    "isolated": 0,
+    "largest_component": 9699,
+    "max_degree": 461,
+    "mention_pairs": 193033,
+    "nodes": 97920,
+    "relation_pairs": 19890,
+    "simple_edges": 212923
+  }
+}

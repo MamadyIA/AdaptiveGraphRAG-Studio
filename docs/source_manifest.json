@@ -1,0 +1,23 @@
+{
+  "notebooks": {
+    "AdaptiveGraphRAG_Consolide (3).ipynb": "da150b56add1529974281c0bbf15148953d81d2ffc407aa6ca1df22741c12890",
+    "AdaptiveGraphRAG_Generation_Finale (2).ipynb": "6c35ac95edc032a6907a54a7f8db029be68e3e2f26ab72d15780f5612b13798e"
+  },
+  "source_cells_zero_based": [
+    6,
+    17,
+    19,
+    21,
+    23,
+    25,
+    42,
+    50
+  ],
+  "exact_function_definitions": 44,
+  "smoke_cell_zero_based": 27,
+  "smoke_modification": "Remove automatic pip install; import optional CPU torch and spaCy explicitly.",
+  "generation_notebook_usage": "Read archive contracts and canonical fingerprint; original Qwen live loading not integrated.",
+  "parent_config_source": "AdaptiveGraphRAG_SixSystems_Pilot.zip/config.json",
+  "resource_bundle_sha256": "fbb022ba2ad8e5287e5f2da879415bb929ea0051c06ae48502d7328b1a40793a",
+  "retrieval_protocol_sha256": "995000470e1ecd9e8803d4dbd21f7d051f55512f2b986e81b131c5da3849d976"
+}

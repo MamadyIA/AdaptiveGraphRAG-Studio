@@ -1,0 +1,434 @@
+{
+  "arms": {
+    "vector": {
+      "n": 46,
+      "evidence_term_overlap": 0.7032443629668008,
+      "evidence_term_overlap_at_10": 0.7032443629668008,
+      "source_hit": 0.9565217391304348,
+      "source_rr": 0.9456521739130435,
+      "prompt_tokens": 3905,
+      "lexical_at_10_n": 46,
+      "latency_n": 46,
+      "latency_median_s": 1.0806043500488158,
+      "latency_mean_s": 3.2600701130476133,
+      "rerank_replayed": 0,
+      "routes": {
+        "vector": 46
+      },
+      "model_calls": {
+        "classifier": 0,
+        "embedding": 46,
+        "reranker": 0,
+        "llm": 0
+      },
+      "ppr_calls": 0,
+      "reranker_pairs": 0,
+      "reasons": {},
+      "accepted": 0
+    },
+    "rerank": {
+      "n": 46,
+      "evidence_term_overlap": 0.7067532353343688,
+      "evidence_term_overlap_at_10": null,
+      "source_hit": 0.9782608695652174,
+      "source_rr": 0.9510869565217391,
+      "prompt_tokens": 3925.0434782608695,
+      "lexical_at_10_n": 0,
+      "latency_n": 0,
+      "latency_median_s": null,
+      "latency_mean_s": null,
+      "rerank_replayed": 46,
+      "routes": {
+        "rerank": 46
+      },
+      "model_calls": {
+        "classifier": 0,
+        "embedding": 46,
+        "reranker": 46,
+        "llm": 0
+      },
+      "ppr_calls": 0,
+      "reranker_pairs": 2300,
+      "reasons": {},
+      "accepted": 0
+    },
+    "graph": {
+      "n": 46,
+      "evidence_term_overlap": 0.7056297593739363,
+      "evidence_term_overlap_at_10": 0.7070790347362552,
+      "source_hit": 0.9565217391304348,
+      "source_rr": 0.9456521739130435,
+      "prompt_tokens": 3911.804347826087,
+      "lexical_at_10_n": 46,
+      "latency_n": 46,
+      "latency_median_s": 1.610413449961925,
+      "latency_mean_s": 3.6950946847867705,
+      "rerank_replayed": 0,
+      "routes": {
+        "graph": 46
+      },
+      "model_calls": {
+        "classifier": 0,
+        "embedding": 46,
+        "reranker": 0,
+        "llm": 0
+      },
+      "ppr_calls": 46,
+      "reranker_pairs": 0,
+      "reasons": {},
+      "accepted": 0
+    },
+    "d2": {
+      "n": 46,
+      "evidence_term_overlap": 0.6979523271041128,
+      "evidence_term_overlap_at_10": 0.7634551889909033,
+      "source_hit": 0.9782608695652174,
+      "source_rr": 0.9510869565217391,
+      "prompt_tokens": 3353.4565217391305,
+      "lexical_at_10_n": 26,
+      "latency_n": 26,
+      "latency_median_s": 1.950908300030278,
+      "latency_mean_s": 3.836572438458321,
+      "rerank_replayed": 20,
+      "routes": {
+        "graph": 20,
+        "rerank": 20,
+        "vector": 6
+      },
+      "model_calls": {
+        "classifier": 46,
+        "embedding": 46,
+        "reranker": 20,
+        "llm": 0
+      },
+      "ppr_calls": 20,
+      "reranker_pairs": 1000,
+      "reasons": {},
+      "accepted": 0
+    },
+    "d3": {
+      "n": 46,
+      "evidence_term_overlap": 0.6983146459446925,
+      "evidence_term_overlap_at_10": 0.7615321120678263,
+      "source_hit": 0.9782608695652174,
+      "source_rr": 0.9510869565217391,
+      "prompt_tokens": 3347.7391304347825,
+      "lexical_at_10_n": 26,
+      "latency_n": 26,
+      "latency_median_s": 2.9588664500042796,
+      "latency_mean_s": 5.6217283038422465,
+      "rerank_replayed": 20,
+      "routes": {
+        "graph": 20,
+        "rerank": 20,
+        "vector": 6
+      },
+      "model_calls": {
+        "classifier": 46,
+        "embedding": 46,
+        "reranker": 20,
+        "llm": 0
+      },
+      "ppr_calls": 20,
+      "reranker_pairs": 1000,
+      "reasons": {
+        "duplicate_passage": 169,
+        "relevance_below_floor": 15,
+        "no_traceable_candidate_anchor": 3,
+        "near_duplicate": 3,
+        "appended": 1,
+        "no_new_target_or_anchor": 2,
+        "replacement_margin": 7
+      },
+      "accepted": 1
+    },
+    "unprotected_g1": {
+      "n": 46,
+      "evidence_term_overlap": 0.6979523271041128,
+      "evidence_term_overlap_at_10": 0.7634551889909033,
+      "source_hit": 0.9782608695652174,
+      "source_rr": 0.9510869565217391,
+      "prompt_tokens": 3353.4565217391305,
+      "lexical_at_10_n": 26,
+      "latency_n": 26,
+      "latency_median_s": 1.9167067500238772,
+      "latency_mean_s": 3.835280223071235,
+      "rerank_replayed": 20,
+      "routes": {
+        "graph": 20,
+        "rerank": 20,
+        "vector": 6
+      },
+      "model_calls": {
+        "classifier": 46,
+        "embedding": 46,
+        "reranker": 20,
+        "llm": 0
+      },
+      "ppr_calls": 20,
+      "reranker_pairs": 1000,
+      "reasons": {},
+      "accepted": 0
+    },
+    "unprotected_g5": {
+      "n": 46,
+      "evidence_term_overlap": 0.6979523271041128,
+      "evidence_term_overlap_at_10": 0.7634551889909033,
+      "source_hit": 0.9782608695652174,
+      "source_rr": 0.9510869565217391,
+      "prompt_tokens": 3353.7608695652175,
+      "lexical_at_10_n": 26,
+      "latency_n": 26,
+      "latency_median_s": 1.6968112500326242,
+      "latency_mean_s": 4.057512961540711,
+      "rerank_replayed": 20,
+      "routes": {
+        "graph": 20,
+        "rerank": 20,
+        "vector": 6
+      },
+      "model_calls": {
+        "classifier": 46,
+        "embedding": 46,
+        "reranker": 20,
+        "llm": 0
+      },
+      "ppr_calls": 20,
+      "reranker_pairs": 1000,
+      "reasons": {},
+      "accepted": 0
+    },
+    "d3_g5": {
+      "n": 46,
+      "evidence_term_overlap": 0.6983146459446925,
+      "evidence_term_overlap_at_10": 0.7615321120678263,
+      "source_hit": 0.9782608695652174,
+      "source_rr": 0.9510869565217391,
+      "prompt_tokens": 3347.7391304347825,
+      "lexical_at_10_n": 26,
+      "latency_n": 26,
+      "latency_median_s": 4.08328329998767,
+      "latency_mean_s": 6.751186061522906,
+      "rerank_replayed": 20,
+      "routes": {
+        "graph": 20,
+        "rerank": 20,
+        "vector": 6
+      },
+      "model_calls": {
+        "classifier": 46,
+        "embedding": 46,
+        "reranker": 20,
+        "llm": 0
+      },
+      "ppr_calls": 20,
+      "reranker_pairs": 1000,
+      "reasons": {
+        "duplicate_passage": 169,
+        "relevance_below_floor": 15,
+        "no_traceable_candidate_anchor": 3,
+        "near_duplicate": 3,
+        "appended": 1,
+        "no_new_target_or_anchor": 1,
+        "replacement_margin": 8
+      },
+      "accepted": 1
+    }
+  },
+  "paired": [
+    {
+      "reference": "d2",
+      "experiment": "d3",
+      "n": 46,
+      "lexical_n": 46,
+      "lexical_delta": 0.00036231884057970885,
+      "lexical_improved_tied_degraded": [
+        1,
+        44,
+        1
+      ],
+      "route_changed": 0,
+      "rank_observed_n": 26,
+      "rank_changed": 20,
+      "rendered_order_changed": 20,
+      "rendered_set_changed": 16,
+      "mean_input_token_delta": -5.717391304347826
+    },
+    {
+      "reference": "d2",
+      "experiment": "unprotected_g1",
+      "n": 46,
+      "lexical_n": 46,
+      "lexical_delta": 0.0,
+      "lexical_improved_tied_degraded": [
+        0,
+        46,
+        0
+      ],
+      "route_changed": 0,
+      "rank_observed_n": 26,
+      "rank_changed": 0,
+      "rendered_order_changed": 0,
+      "rendered_set_changed": 0,
+      "mean_input_token_delta": 0
+    },
+    {
+      "reference": "unprotected_g1",
+      "experiment": "d3",
+      "n": 20,
+      "lexical_n": 20,
+      "lexical_delta": 0.0008333333333333304,
+      "lexical_improved_tied_degraded": [
+        1,
+        18,
+        1
+      ],
+      "route_changed": 0,
+      "rank_observed_n": 20,
+      "rank_changed": 20,
+      "rendered_order_changed": 20,
+      "rendered_set_changed": 16,
+      "mean_input_token_delta": -13.15
+    },
+    {
+      "reference": "unprotected_g5",
+      "experiment": "d3_g5",
+      "n": 20,
+      "lexical_n": 20,
+      "lexical_delta": 0.0008333333333333304,
+      "lexical_improved_tied_degraded": [
+        1,
+        18,
+        1
+      ],
+      "route_changed": 0,
+      "rank_observed_n": 20,
+      "rank_changed": 20,
+      "rendered_order_changed": 20,
+      "rendered_set_changed": 16,
+      "mean_input_token_delta": -13.85
+    },
+    {
+      "reference": "unprotected_g1",
+      "experiment": "unprotected_g5",
+      "n": 20,
+      "lexical_n": 20,
+      "lexical_delta": 0.0,
+      "lexical_improved_tied_degraded": [
+        0,
+        20,
+        0
+      ],
+      "route_changed": 0,
+      "rank_observed_n": 20,
+      "rank_changed": 7,
+      "rendered_order_changed": 7,
+      "rendered_set_changed": 1,
+      "mean_input_token_delta": 0.7
+    },
+    {
+      "reference": "d3",
+      "experiment": "d3_g5",
+      "n": 20,
+      "lexical_n": 20,
+      "lexical_delta": 0.0,
+      "lexical_improved_tied_degraded": [
+        0,
+        20,
+        0
+      ],
+      "route_changed": 0,
+      "rank_observed_n": 20,
+      "rank_changed": 0,
+      "rendered_order_changed": 0,
+      "rendered_set_changed": 0,
+      "mean_input_token_delta": 0
+    }
+  ],
+  "version": "AGR-D3-FINAL-v1",
+  "setup_s": {
+    "novel": 53.31428969994886,
+    "medical": 115.62026550003793
+  },
+  "campaign_elapsed_s": 768.606240299996,
+  "latency_method": "Observed arm time adjusted for reuse of measured embedding and rerank durations. Shared graph/index/model instances; first model use includes model loading. Arm latency is unavailable when historical reranking was replayed.",
+  "rerank_mode": "verified_rendered_archive",
+  "cases": [
+    "2fe37ef888aa18c1",
+    "4f7c7661137e208f",
+    "5622f31c23f3e21e",
+    "57493cae08c89c00",
+    "6ac055c31801ecd5",
+    "6ec3c54e37e5f2a7",
+    "75d3af260ebdb3b7",
+    "7707b331ef9c2bf0",
+    "79d90215a12009c2",
+    "7d278550d5f5615b",
+    "8755cbcad971230d",
+    "8cc7947aad74d5c6",
+    "90846a0e10091695",
+    "92000b05351a1bff",
+    "92d9f23c207c3923",
+    "9677e814dd0810c2",
+    "9ba644110f5c3a39",
+    "9c1dbdb2ed04bcae",
+    "9c45f30aebdafa87",
+    "a15aa691029fe39c",
+    "a82bf5c32b728d58",
+    "a9432777d345b872",
+    "ab5e337aff4ee59d",
+    "b24af92e22b2476d",
+    "b458562c3a335efe",
+    "b6afbba0a2170bc4",
+    "b93e0e9d22bc6637",
+    "be1062c36cbee2e9",
+    "be4b45a742c7e7d9",
+    "c08b732877e671c2",
+    "c74dc2cb1d320ca1",
+    "ca47f6fbfade1a3b",
+    "ccaf5eee0fde4e81",
+    "d3e85b99f9a15022",
+    "d631469e05c080ed",
+    "da692c9a1f954159",
+    "dd8b38b61cd8b12d",
+    "e2fdffad6b5e2fec",
+    "e31fcdf96170f2f9",
+    "eeb27c3b14b1a641",
+    "eee04a04fe6db304",
+    "ef02e5943c27d77e",
+    "f48f4e30b7cdad91",
+    "f5422ba150c9db56",
+    "fb2bb19098d9295d",
+    "fdca422c95b9622b"
+  ],
+  "generation_cases": [
+    "2fe37ef888aa18c1",
+    "4f7c7661137e208f",
+    "57493cae08c89c00",
+    "6ec3c54e37e5f2a7",
+    "7707b331ef9c2bf0",
+    "79d90215a12009c2",
+    "9677e814dd0810c2",
+    "9c1dbdb2ed04bcae"
+  ],
+  "historical_exact_order_matches": {
+    "vector_same_rendered_order": 46,
+    "rerank_same_rendered_order": 46,
+    "graph_same_rendered_order": 46,
+    "d2_same_rendered_order": 46
+  },
+  "manifest_sha256": "a4ff5a4664cf8dc99a704e877f233bcb5ed7045e8ad834c83a4ceabe58f3b2cd",
+  "bundle_sha256": "fbb022ba2ad8e5287e5f2da879415bb929ea0051c06ae48502d7328b1a40793a",
+  "packages": {
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.3",
+    "sentence-transformers": "5.1.2",
+    "faiss-cpu": "1.16.0",
+    "numpy": "2.2.6",
+    "pandas": "2.3.3",
+    "spacy": "3.8.18",
+    "en-core-web-sm": "3.8.0",
+    "scikit-learn": "1.6.1",
+    "pyarrow": "23.0.1"
+  }
+}
