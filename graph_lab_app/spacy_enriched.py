@@ -61,16 +61,20 @@ def norm(text): return ' '.join(unicodedata.normalize('NFKC',text).casefold().sp
 def ro(path):
     c=sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro',uri=True); c.row_factory=sqlite3.Row; return c
 
+def corpus_fingerprint(connection):
+    d=hashlib.sha256(); counts=collections.Counter()
+    for row in connection.execute('SELECT id,domain,source,text FROM chunks ORDER BY id'):
+        d.update(json.dumps(list(row),ensure_ascii=False).encode()); d.update(b'\n');counts[row['domain']]+=1
+    return d.hexdigest(), counts
+
 def open_base(path):
     path=Path(path); m=json.loads((path/'manifest.json').read_text(encoding='utf-8'))
     require(m['source_sha256']==BUNDLE_SHA,'Source Graph Lab non conforme')
     for name in ('lab.sqlite','summary.json'):
         require(sha_file(path/name)==m['files'][name],f'Empreinte incorrecte: {name}')
     c=ro(path/'lab.sqlite')
-    d=hashlib.sha256(); counts=collections.Counter()
-    for row in c.execute('SELECT id,domain,source,text FROM chunks ORDER BY id'):
-        d.update(json.dumps(list(row),ensure_ascii=False).encode()); d.update(b'\n');counts[row['domain']]+=1
-    require(d.hexdigest()==CORPUS_SHA and counts=={'novel':3598,'medical':721},'Corpus différent du corpus historique')
+    corpus, counts = corpus_fingerprint(c)
+    require(corpus==CORPUS_SHA and counts=={'novel':3598,'medical':721},'Corpus différent du corpus historique')
     require(c.execute('SELECT count(*) FROM mentions').fetchone()[0]==274354,'Inventaire des mentions incorrect')
     require(c.execute('SELECT count(*) FROM claims').fetchone()[0]==7939,'Inventaire des relations historiques incorrect')
     return c,m

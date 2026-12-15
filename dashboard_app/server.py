@@ -4,14 +4,18 @@ from typing import Literal
 from fastapi import Request
 from fastapi.responses import FileResponse
 from backend.app.main import create_app as create_replay_app
-from .analytics import build_scope, build_overview
+from .analytics import build_home_scope, cached_scope, build_overview
+from .overview import install_overview
 from playground_app.routes import install_playground
 from graph_explorer_app.routes import install_graph_explorer
 from network_analysis_app.routes import install_network_analysis
 from scientific_report_app.routes import install_scientific_report
 from graph_lab_app.routes import install_graph_lab
+from demo_v2.routes import install_demo_v2
+from demo_d3.routes import install_demo_d3
+from studio_ui.d3_flow import d2_diagram
 from studio_ui.shell import install_assets, page_response
-from studio_ui.system import install_system
+from studio_ui.system import catalog_summary, install_system
 
 WEB = Path(__file__).resolve().parent / 'web'
 
@@ -34,7 +38,9 @@ def create_app(bundle_path=None, *, store=None, testing=False):
     @app.get('/',include_in_schema=False)
     def index(vue: str = 'overview'):
         views = {'overview', 'performance', 'routing', 'statistics', 'classification', 'semantic', 'method'}
-        return page_response(WEB / 'index.html', vue if vue in views else 'overview')
+        template = (WEB / 'index.html').read_text(encoding='utf-8')
+        return page_response(template.replace('<!-- dashboard:d2-flow -->', d2_diagram()),
+                             vue if vue in views else 'overview')
 
     @app.get('/dashboard.js',include_in_schema=False)
     def script():
@@ -48,19 +54,31 @@ def create_app(bundle_path=None, *, store=None, testing=False):
     def overview(request:Request):
         return build_overview(request.app.state.store)
 
+    @app.get('/api/dashboard/home')
+    def home_summary(request: Request, domain: Literal['novel', 'medical'] | None = None,
+                     label: Literal['fact_retrieval', 'complex_reasoning', 'contextual_summarize', 'creative_generation'] | None = None):
+        store = request.app.state.store
+        return {
+            **build_home_scope(store, domain, label),
+            'audit': store.audit(),
+            'classification': store.summaries['classification_validation'],
+            'catalog': catalog_summary(store),
+        }
+
     @app.get('/api/dashboard/scope')
-    def scope(request:Request,domain:Literal['novel','medical']|None=None,
-              label:Literal['fact_retrieval','complex_reasoning','contextual_summarize','creative_generation']|None=None):
-        key=(domain,label)
-        cache=request.app.state.dashboard_cache
-        if key not in cache:
-            cache[key]=build_scope(request.app.state.store,domain,label)
-        return cache[key]
+    def scope(request: Request, domain: Literal['novel', 'medical'] | None = None,
+              label: Literal['fact_retrieval', 'complex_reasoning', 'contextual_summarize', 'creative_generation'] | None = None,
+              projection: Literal['complete', 'rapport'] = 'complete'):
+        return cached_scope(request.app.state.store, request.app.state.dashboard_cache, domain, label,
+                            report=projection == 'rapport')
     install_playground(app)
     install_graph_explorer(app)
     install_network_analysis(app)
     install_scientific_report(app)
     install_graph_lab(app)
+    install_demo_v2(app)
+    install_demo_d3(app)
+    install_overview(app)
     install_assets(app)
     install_system(app)
     return app

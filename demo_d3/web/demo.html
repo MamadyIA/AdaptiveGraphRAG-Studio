@@ -1,0 +1,58 @@
+  <div class="d3-mode" role="group" aria-label="Mode de démonstration">
+    <button id="d3-mode-archive" type="button" aria-pressed="true">Résultats archivés</button>
+    <button id="d3-mode-live" type="button" aria-pressed="false">Exécution réelle</button>
+  </div>
+  <div id="d3-archive" class="d3-panel">
+    <p>Rejeu immédiat d’une observation de la campagne D3.</p>
+    <div class="d3-controls">
+      <label>Cas historique <select id="d3-archive-case">
+        <option value="c74dc2cb1d320ca1">Vector RAG</option>
+        <option value="57493cae08c89c00">Reranking</option>
+        <option value="6ec3c54e37e5f2a7" selected>GraphRAG avec complément</option>
+        <option value="4f7c7661137e208f">GraphRAG sans complément</option>
+      </select></label>
+      <label>Graphe archivé <select id="d3-archive-graph"><option>G1</option><option>G5</option></select></label>
+    </div>
+  </div>
+  <form id="d3-form" class="d3-panel" hidden>
+    <label for="d3-case">Question historique</label>
+    <select id="d3-case"><option value="">Saisir une question</option></select>
+    <div id="d3-custom">
+      <label for="d3-question">Question en anglais</label>
+      <textarea id="d3-question" rows="3" maxlength="1600"></textarea>
+      <label for="d3-domain">Corpus</label>
+      <select id="d3-domain"><option value="novel">Roman</option><option value="medical">Médical</option></select>
+    </div>
+    <div class="d3-controls">
+      <label>Graphe <select id="d3-graph"><option>G1</option><option>G5</option></select></label>
+      <label><input id="d3-generate" type="checkbox"> Générer une réponse locale</label>
+      <button id="d3-run" type="submit">Exécuter D3</button>
+    </div>
+  </form>
+  <p id="d3-status" role="status"></p>
+  <section id="d3-result" hidden aria-labelledby="d3-result-title">
+    <h3 id="d3-result-title">Observation archivée</h3>
+    <p id="d3-selected"></p>
+    <p id="d3-translation"></p>
+    <!-- studio:d3-flow -->
+    <div class="d3-grid">
+      <section class="d3-panel"><h3>Stratégie et signaux</h3><dl id="d3-decision"></dl></section>
+      <section class="d3-panel"><h3>Cibles informationnelles</h3><ul id="d3-targets"></ul></section>
+    </div>
+    <section class="d3-panel"><h3>Contexte final</h3>
+      <label for="d3-tokens">Budget du prompt</label>
+      <p><meter id="d3-tokens" min="0"></meter> <strong id="d3-token-label"></strong></p>
+      <ol id="d3-sources"></ol>
+      <details><summary>Lire le contexte assemblé</summary><pre id="d3-context"></pre></details>
+    </section>
+    <details class="d3-panel"><summary>Passages vectoriels initiaux</summary><p id="d3-ranking"></p><ol id="d3-initial"></ol></details>
+    <section id="d3-graph-result" class="d3-panel" hidden>
+      <h3>Sous-graphe utilisé</h3>
+      <p>Chemins attestés entre graines PPR et passages candidats. Les flèches suivent le sens des arêtes sources.</p>
+      <div id="d3-paths"></div>
+      <h3>Décisions d’intégration</h3>
+      <ol id="d3-admissions"></ol>
+    </section>
+    <details id="d3-comparison" class="d3-panel" hidden><summary>Comparer les observations D2 et D3</summary><dl id="d3-metrics"></dl><ol id="d3-d2-sources"></ol></details>
+    <section id="d3-answer" class="d3-panel" hidden><h3>Réponse locale</h3><p id="d3-answer-text"></p></section>
+  </section>

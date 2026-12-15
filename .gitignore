@@ -1,11 +1,3 @@
-.venv/
-__pycache__/
-.pytest_cache/
-*.pyc
-.env
-data/*
-!data/README.md
-
 # Python environments
 .venv/
 .venv_live/
@@ -36,6 +28,7 @@ semantic_evaluation/
 archives/
 exports/
 *.zip
+!/dashboard_app/demo_data/AdaptiveGraphRAG_Studio_Demo.zip
 *.parquet
 *.npy
 *.npz
@@ -85,3 +78,16 @@ dist/
 build/
 
 /.studio_launcher.lock
+
+# Raw qualification evidence and research intermediates
+retrieval_private.json
+relations_annotees.csv
+/qualification_local/
+
+# Only these redacted D3 results belong in Git.
+!/docs/qualification/AGR-D3-FINAL/results/
+/docs/qualification/AGR-D3-FINAL/results/*
+!/docs/qualification/AGR-D3-FINAL/results/checks.json
+!/docs/qualification/AGR-D3-FINAL/results/generation_results.json
+!/docs/qualification/AGR-D3-FINAL/results/generation_summary.json
+!/docs/qualification/AGR-D3-FINAL/results/retrieval_summary.json

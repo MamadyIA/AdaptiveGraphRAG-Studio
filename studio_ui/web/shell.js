@@ -43,12 +43,17 @@
 
   function updateLocation() {
     const fragment = location.hash;
-    const current = links.find(link => link.pathname === location.pathname && link.hash && link.hash === fragment) || pageLink;
+    let navigationHash = fragment;
+    if (location.pathname === '/overview') {
+      const section = document.getElementById(fragment.slice(1))?.closest('.ov-section');
+      navigationHash = section ? `#${section.id}` : '';
+    }
+    const current = links.find(link => link.pathname === location.pathname && link.hash && link.hash === navigationHash) || pageLink;
     for (const link of links) {
       if (link === current) link.setAttribute('aria-current', link.hash ? 'location' : 'page');
       else link.removeAttribute('aria-current');
     }
-    locationText.textContent = current === pageLink ? pageLabel : current?.lastChild.textContent.trim() || pageLabel;
+    locationText.textContent = current === pageLink ? pageLabel : current?.querySelector('.stu-nav-label').textContent || pageLabel;
     const defaultSection = sectionLinks.find(link => link.pathname === location.pathname);
     for (const link of sectionLinks) {
       const active = fragment ? (link.pathname === location.pathname && link.hash === fragment) : link === defaultSection;

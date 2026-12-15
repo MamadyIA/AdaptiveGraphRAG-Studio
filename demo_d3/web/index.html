@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Démonstration D3 | AdaptiveGraphRAG Studio</title>
+  <link rel="icon" href="data:,">
+  <!-- studio:assets -->
+  <link rel="stylesheet" href="/d3/d3.css">
+  <script src="/d3/d3.js" defer></script>
+  <script src="/studio/d3-flow.js" defer></script>
+</head>
+<body>
+<!-- studio:shell -->
+<main id="main" tabindex="-1" class="d3">
+  <header>
+    <h1>Démonstration D3</h1>
+    <p>Examinez la décision de routage et les passages effectivement transmis au modèle.</p>
+  </header>
+  <!-- studio:d3-demo -->
+  <section class="d3-panel"><h2>Comparaison sur la cohorte historique</h2>
+    <div class="d3-table"><table id="d3-results-table">
+      <caption id="d3-results-caption">Recouvrement lexical dans le contexte rendu</caption>
+      <thead><tr><th scope="col">Configuration</th><th scope="col">Questions</th><th scope="col">Recouvrement</th><th scope="col">Tokens moyens</th><th scope="col">Latence médiane</th></tr></thead>
+      <tbody id="d3-results-body"></tbody>
+    </table></div>
+  </section>
+</main>
+<!-- studio:end -->
+</body>
+</html>

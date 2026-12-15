@@ -21,6 +21,15 @@ def graph_resources():
     ]
 
 
+def catalog_summary(store):
+    return {
+        "documents": len({(row["domain"], row["source"]) for row in store.records.values()}),
+        "domains": len(store.graph_stats["domain_chunks"]),
+        "graphs_present": sum(resource["variants"] for resource in graph_resources() if resource["present"]),
+        "graphs_expected": 6,
+    }
+
+
 def install_api_reference(app, *, live=False):
     def reference():
         rows = []
@@ -47,13 +56,7 @@ def install_system(app):
 
     @app.get("/api/studio/catalog")
     def catalog(request: Request):
-        store = request.app.state.store
-        return {
-            "documents": len({(row["domain"], row["source"]) for row in store.records.values()}),
-            "domains": len(store.graph_stats["domain_chunks"]),
-            "graphs_present": sum(resource["variants"] for resource in graph_resources() if resource["present"]),
-            "graphs_expected": 6,
-        }
+        return catalog_summary(request.app.state.store)
 
     @app.get("/studio/diagnostic", include_in_schema=False)
     def diagnostic(request: Request):
@@ -67,7 +70,7 @@ def install_system(app):
         rows.append('<tr><th scope="row">RAG en direct</th><td>Mode séparé</td>'
                     '<td><a href="/studio/live">Changer de mode</a></td></tr>')
         body = f'''
-<div class="page-head"><div><h1>Ressources et diagnostic</h1>
+<div class="page-head"><div><h1>État du système</h1>
 <p id="subtitle">État de la session scientifique locale et des données disponibles.</p></div></div>
 <section class="panel"><h2>Ressources</h2>
 <div class="table-wrap" tabindex="0" role="region" aria-label="État des ressources">
@@ -79,7 +82,7 @@ def install_system(app):
 <dt>Fichiers sémantiques vérifiés</dt><dd>{audit["semantic_files_verified"]}</dd>
 <dt>Empreinte SHA-256 du bundle</dt><dd><code>{audit["bundle_sha256"]}</code></dd></dl>
 <p><a href="/api/health">État du service (JSON)</a> · <a href="/docs">Documentation API</a></p></section>'''
-        return document("Ressources et diagnostic", body, "diagnostic")
+        return document("État du système", body, "diagnostic")
 
     @app.get("/studio/live", include_in_schema=False)
     def live_guide():

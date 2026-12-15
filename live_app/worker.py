@@ -6,6 +6,7 @@ os.environ.setdefault('HF_HUB_DISABLE_TELEMETRY','1')
 os.environ['TOKENIZERS_PARALLELISM']='false'
 for name in ('OMP_NUM_THREADS','MKL_NUM_THREADS','OPENBLAS_NUM_THREADS'):os.environ[name]='4'
 import sys, json, io, zipfile, hashlib, gc, warnings, time
+from contextlib import contextmanager
 from pathlib import Path
 from .settings import HF, BUNDLE, BUNDLE_SHA, RETRIEVAL_ZIP, RETRIEVAL_SHA, sha_file
 from .prepare import verify_prepared
@@ -16,15 +17,16 @@ def read_archive():
     if hashlib.sha256(raw).hexdigest()!=RETRIEVAL_SHA:raise RuntimeError('Archive de recherche modifiee.')
     return zipfile.ZipFile(io.BytesIO(raw))
 
-def run(question,domain,progress):
+@contextmanager
+def retrieval_runtime(domain, progress, *, graph_support=None, reuse_models=False):
     import numpy as np, pandas as pd, torch, faiss, joblib, spacy, sklearn
     from sklearn.exceptions import InconsistentVersionWarning
     from sentence_transformers import SentenceTransformer, CrossEncoder
     from transformers import AutoTokenizer
     from rag_engine import frozen_core as c
-    from rag_engine.config import BASE
-    from .policy import retrieve
-    torch.set_num_threads(4);torch.set_num_interop_threads(1);faiss.omp_set_num_threads(4)
+    torch.set_num_threads(4)
+    if torch.get_num_interop_threads()!=1:torch.set_num_interop_threads(1)
+    faiss.omp_set_num_threads(4)
     if sklearn.__version__!='1.6.1':raise RuntimeError('scikit-learn 1.6.1 requis pour le classificateur archive.')
     progress('integrity')
     verify_prepared()
@@ -44,21 +46,29 @@ def run(question,domain,progress):
     if nlp.meta['version']!='3.8.0':raise RuntimeError('en_core_web_sm 3.8.0 requis.')
     tokenizer=AutoTokenizer.from_pretrained(str(HF/'tokenizer'),local_files_only=True,trust_remote_code=False)
     class EmbedOnce:
+        model=None
         def __init__(self):self.key=None;self.value=None
         def encode(self,texts,**kwargs):
             key=tuple(texts)
             if key!=self.key:
-                model=SentenceTransformer(str(HF/'embedding'),device='cpu',local_files_only=True,trust_remote_code=False,model_kwargs={'use_safetensors':True})
+                model=self.model or SentenceTransformer(str(HF/'embedding'),device='cpu',local_files_only=True,trust_remote_code=False,model_kwargs={'use_safetensors':True})
+                if reuse_models:self.model=model
                 model.eval()
                 try:self.value=model.encode(texts,**kwargs);self.key=key
-                finally:del model;gc.collect()
+                finally:
+                    del model
+                    if not reuse_models:gc.collect()
             return self.value.copy()
     class RerankOnce:
+        model=None
         def predict(self,pairs,**kwargs):
-            model=CrossEncoder(str(HF/'reranker'),device='cpu',max_length=512,activation_fn=torch.nn.Identity(),local_files_only=True,trust_remote_code=False,model_kwargs={'use_safetensors':True})
+            model=self.model or CrossEncoder(str(HF/'reranker'),device='cpu',max_length=512,activation_fn=torch.nn.Identity(),local_files_only=True,trust_remote_code=False,model_kwargs={'use_safetensors':True})
+            if reuse_models:self.model=model
             model.eval()
             try:return model.predict(pairs,**kwargs)
-            finally:del model;gc.collect()
+            finally:
+                del model
+                if not reuse_models:gc.collect()
     class LazyGraph(dict):
         def __contains__(self,key):return key==domain
         def __getitem__(self,key):
@@ -72,10 +82,17 @@ def run(question,domain,progress):
                 if len(records)!=len(rows):raise RuntimeError('Graphe et index non alignes.')
                 g=c.build_light_graph(records);del records
                 with c.temporary_globals({'G_full':g}):self[key]=c.build_graph_index(key)
+                if graph_support is not None:graph_support[key]=g
                 del g;gc.collect()
             return dict.__getitem__(self,key)
     patch={'torch':torch,'classifier':classifier,'chunks_df':chunks,'chunk_lookup':chunks.set_index('chunk_id',drop=False),'embedding_model':EmbedOnce(),'faiss_indexes':{domain:index},'index_rows':{domain:rows},'nlp':nlp,'llm_tokenizer':tokenizer,'reranker':RerankOnce(),'graph_indexes':LazyGraph(),'RERANK_BATCH_SIZE':1}
     with c.temporary_globals(patch):
+        yield tokenizer
+
+def run(question,domain,progress):
+    from .policy import retrieve
+    from rag_engine.config import BASE
+    with retrieval_runtime(domain,progress) as tokenizer:
         result=retrieve(question,domain,progress)
         result['prompt']=tokenizer.apply_chat_template(result.pop('messages'),tokenize=False,add_generation_prompt=True)
     result['retrieval_model_revisions']={'embedding':BASE['embedding_revision'],'reranker':BASE['reranker_revision'],'tokenizer':BASE['llm_revision']}

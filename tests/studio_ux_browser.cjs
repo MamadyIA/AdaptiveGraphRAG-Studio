@@ -28,12 +28,18 @@ const sizes = [[1366,768],[1920,1080],[768,1024]];
   const checksOnly = process.argv.includes('--checks-only');
   const memory = process.argv.includes('--memory') ? await memorySampler(browser) : null;
   const footprints = [];
-  const target = 'docs/qualification/ux/' + stage;
+  const target = process.env.STUDIO_QA_DIR || '.cache/studio-ux-browser/' + stage;
   fs.mkdirSync(target, {recursive:true});
   try {
     for (const [width,height] of checksOnly ? [] : sizes) {
       const context = await browser.newContext({viewport:{width,height},reducedMotion:'reduce'});
-      await context.route('**/*', route => route.request().url().startsWith('http://127.0.0.1:8000/') ? route.continue() : route.abort());
+      const outside=[];
+      await context.route('**/*', route => {
+        const url=route.request().url();
+        if(url.startsWith('http://127.0.0.1:8000/')) return route.continue();
+        outside.push(url);
+        return route.abort();
+      });
       const page = await context.newPage();
       const cdp = await context.newCDPSession(page);
       await cdp.send('Performance.enable');
@@ -82,6 +88,7 @@ const sizes = [[1366,768],[1920,1080],[768,1024]];
         assert.ok(dimensions.scroll<=width,JSON.stringify(result));
         if (result.printPages !== undefined) assert.equal(result.printPages,6);
       }
+      assert.deepEqual(outside,[]);
       await context.close();
     }
     if (stage === 'after') await validate(browser, target);
@@ -141,6 +148,16 @@ async function validate(browser, target) {
     await page.keyboard.press('Escape');
     assert.equal(await page.locator('#stu-sidebar').isVisible(),true);
     await page.locator('#stu-theme').selectOption('light');
+    assert.match(await page.locator('main').innerText(),/11,99\s*%/);
+    assert.match(await page.locator('main').innerText(),/19,94\s*%/);
+    assert.match(await page.locator('main').innerText(),/20,41\s*%/);
+    assert.match(await page.locator('main').innerText(),/82,07\s*%/);
+    assert.match(await page.locator('main').innerText(),/81,56\s*%/);
+    assert.equal(await page.locator('#content [data-flow] [data-lane]').count(),3);
+    await page.locator('#domain').selectOption('medical');
+    await page.getByText(/40 questions \/ architecture/).waitFor();
+    assert.match(await page.locator('main').innerText(),/82,07\s*%/);
+    await page.getByText('Outils avancés', {exact:true}).click();
     await page.locator('[data-destination="performance"]').click();
     await page.getByRole('heading',{name:'Performances',exact:true}).waitFor();
     await page.locator('#domain').selectOption('medical');
@@ -163,6 +180,26 @@ async function validate(browser, target) {
     assert.equal(await page.locator('#domain').inputValue(),'medical');
     assert.equal(await page.locator('#retrieval tr').count(),5);
     await axe('Graph Lab · comparaison');
+    const retrievalLink=page.locator('#export-retrieval');
+    const exportParams=new URL(await retrievalLink.getAttribute('href'),'http://127.0.0.1:8000').searchParams;
+    assert.equal(exportParams.get('domain'),'medical');
+    assert.deepEqual(exportParams.getAll('variant'),['G1','G2','G3','G4','G5']);
+    const retrievalDownload=page.waitForEvent('download');
+    await retrievalLink.click();
+    const retrievalFile=await retrievalDownload;
+    assert.match(retrievalFile.suggestedFilename(),/\.csv$/);
+    const exported=fs.readFileSync(await retrievalFile.path(),'utf8').trim().split(/\r?\n/);
+    assert.equal(exported.length,6);
+    assert.equal(exported.at(-1).split(',')[2],'G5');
+    const topologyURL=await page.locator('#export-topology').getAttribute('href');
+    const topology=await page.request.get(topologyURL.startsWith('/')?'http://127.0.0.1:8000'+topologyURL:topologyURL);
+    assert.equal(topology.status(),200);
+    assert.match(await topology.text(),/pairs_retained_targeted_5pct/);
+    await axe('Graph Lab · exports filtrés');
+    await page.locator('#compare-reset').click();
+    assert.equal(await page.locator('#domain').inputValue(),'all');
+    assert.equal(await page.locator('#retrieval tr').count(),6);
+    await page.locator('#domain').selectOption('medical');
     await page.locator('#g5-details').click();
     await page.locator('#relations details').first().waitFor();
     assert.equal(await page.locator('select[name=domain]').inputValue(),'medical');
@@ -170,6 +207,10 @@ async function validate(browser, target) {
     await relation.locator('summary').click();
     assert.ok((await relation.locator('blockquote').innerText()).length > 15);
     await axe('G5 · preuve ouverte');
+    const rules=page.getByText('Occurrences par règle d’extraction · Médical',{exact:true});
+    await rules.click();
+    await page.getByRole('region',{name:'Occurrences par règle'}).waitFor();
+    await axe('G5 · règles par domaine');
     await page.screenshot({path:target+'/g5-preuve-1366.png'});
     await relation.getByRole('link',{name:'Voir le passage et ses mentions'}).click();
     await page.locator('#chunk-content h3').waitFor();
@@ -219,6 +260,11 @@ async function validate(browser, target) {
     await axe('Topologie');
     await open('/scientific-report');
     await page.locator('html[data-report-ready="true"]').waitFor({state:'attached'});
+    await page.locator('#exp-domain').selectOption('medical');
+    await page.waitForFunction(()=>document.querySelector('#exp-scope')?.innerText.includes('40 questions'));
+    assert.match(await page.locator('#exp-saving-ci').innerText(),/IC 95/);
+    await page.locator('#exp-domain').selectOption('');
+    await page.waitForFunction(()=>document.querySelector('#exp-scope')?.innerText.includes('80 questions'));
     await axe('Rapport');
     await page.emulateMedia({media:'print'});
     assert.equal(await page.locator('.stu-topbar').isVisible(),false);
@@ -245,6 +291,27 @@ async function validate(browser, target) {
     await page.getByText(/G5 indisponible pour la comparaison/).waitFor();
     assert.equal(await page.locator('#retrieval tr').count(),5);
     assert.equal(await page.locator('#variant-filters').getByLabel('G5',{exact:true}).isDisabled(),true);
+    await context.unroute('**/api/graph-lab/g5/summary');
+    await context.route('**/api/graph-lab/g5/summary', route => route.fulfill({
+      status:503,contentType:'application/json',
+      body:JSON.stringify({detail:'Empreinte source G5 différente de la base G0–G4 vérifiée.'}),
+    }));
+    await open('/graph-lab');
+    await page.getByText(/Empreinte source G5 différente/).waitFor();
+    assert.equal(await page.locator('#retrieval tr').count(),5);
+    const downgraded=await page.locator('#export-retrieval').getAttribute('href');
+    assert.doesNotMatch(downgraded,/variant=G5/);
+    await axe('Graph Lab · provenance incompatible');
+    await page.getByRole('navigation',{name:'Comparaison des graphes',exact:true}).getByRole('link',{name:'Vérification des relations',exact:true}).click();
+    await page.locator('#audit-list .claim').first().waitFor();
+    await page.locator('#audit-domain').selectOption('medical');
+    await page.waitForFunction(()=>new URLSearchParams(location.search).get('audit_domaine')==='medical');
+    await page.reload();
+    await page.locator('#audit-list .claim').first().waitFor();
+    assert.equal(await page.locator('#audit-domain').inputValue(),'medical');
+    await page.locator('#audit-reset').click();
+    await page.waitForFunction(()=>!new URLSearchParams(location.search).has('audit_domaine'));
+    await axe('Graph Lab · audit filtré');
     assert.deepEqual(errors,[]);
     assert.deepEqual(outside,[]);
     assert.deepEqual(audits.filter(audit=>audit.violations.length).map(audit=>audit.name),[]);
@@ -280,7 +347,7 @@ async function validateLive(browser) {
     await page.locator('#domain').selectOption('novel');
     assert.deepEqual(errors,[]);
     assert.deepEqual(outside,[]);
-    const directory='docs/qualification/ux/after';
+    const directory=process.env.STUDIO_QA_DIR || '.cache/studio-ux-browser/live';
     fs.mkdirSync(directory,{recursive:true});
     await page.locator('#question').fill('');
     await page.screenshot({path:directory+'/rag-direct-1366.png'});

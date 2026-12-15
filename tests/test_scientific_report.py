@@ -72,3 +72,19 @@ def test_chart_inputs_are_complete(client):
             rows=sorted([r for r in n['robustness'] if r['pool']==pool and r['strategy']==strategy],key=lambda x:x['removed_fraction'])
             assert len(rows)==6 and rows[0]['connected_pair_retention']==1
             assert all(0<=r['connected_pair_retention']<=1 for r in rows)
+
+
+@pytest.mark.parametrize('parameters', [{}, {'domain':'medical', 'label':'fact_retrieval'}])
+def test_viewer_projection_keeps_exact_displayed_intervals(client, parameters):
+    params = dict(parameters, projection='rapport')
+    if parameters:
+        archived = client.get('/api/dashboard/scope', params=parameters).json()
+        visible = client.get('/api/dashboard/scope', params=params).json()
+    else:
+        archived = client.get('/api/scientific-report').json()['scope']
+        visible = client.get('/api/scientific-report', params=params).json()['scope']
+    assert visible['systems'] == archived['systems']
+    assert visible['scope'] == archived['scope']
+    assert visible['routing'] == archived['routing']
+    assert visible['paired'] == [row for row in archived['paired']
+                                 if row['baseline'] == 'vector' and row['metric'] in ('rouge_l_local', 'total_tokens')]

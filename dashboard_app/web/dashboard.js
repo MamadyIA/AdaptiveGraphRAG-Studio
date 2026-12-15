@@ -5,7 +5,7 @@ const names={vector:'Vector RAG',rerank:'Reranked RAG',graph:'Graph RAG',budget_
 const categories={fact_retrieval:'Fact Retrieval',complex_reasoning:'Complex Reasoning',contextual_summarize:'Contextual Summarize',creative_generation:'Creative Generation'};
 const metrics={rouge_l_local:['ROUGE-L','%',2],evidence_term_overlap:['Recouvrement lexical','%',2],source_hit:['Source Hit','%',2],source_rr:['Source MRR','%',2],input_tokens:['Tokens d’entrée','',1],output_tokens:['Tokens de sortie','',1],total_tokens:['Tokens totaux','',1],selected_chunks:['Passages sélectionnés','',2],has_citation:['Présence de citations','%',2],has_invalid_citation:['Identifiants de citation invalides','%',2],abstention_prefix:['Abstention explicite','%',2]};
 const semMetrics={correctness:'Exactitude',faithfulness:'Fidélité',evidence_sufficiency:'Suffisance des preuves',citation_correctness:'Pertinence des citations'};
-const pages={overview:['Vue d’ensemble','Corpus, campagne de rejeu et ressources graphes du poste local.'],performance:['Performances','Comparer les six architectures sur les mêmes questions.'],routing:['Routage & ablation','Comprendre les décisions adaptatives et l’apport des composants.'],statistics:['Analyse statistique','Différences appariées et intervalles de confiance sur les questions.'],classification:['Classification','Évaluer le classificateur de complexité avant le test final.'],semantic:['Analyse sémantique','Résultats exploratoires des annotations à l’aveugle assistées par IA.'],method:['Méthodologie','Provenance, protocole et limites de l’expérimentation.']};
+const pages={overview:['Vue d’ensemble','Corpus, campagne de rejeu et ressources graphes du poste local.'],performance:['Performances','Comparer les six architectures sur les mêmes questions.'],routing:['Choix des stratégies et rôle des composants','Comprendre le routage adaptatif et les études d’ablation.'],statistics:['Analyse statistique','Différences appariées et intervalles de confiance sur les questions.'],classification:['Classification','Évaluer le classificateur de complexité avant le test final.'],semantic:['Analyse sémantique','Résultats exploratoires des annotations à l’aveugle assistées par IA.'],method:['Méthodologie','Provenance, protocole et limites de l’expérimentation.']};
 const color=s=>({adaptive_d2:'var(--stu-series-1, #176eae)',rerank:'var(--stu-series-4, #118c86)',graph:'var(--stu-series-2, #6e69b2)',vector:'var(--stu-series-0, #667b8d)',budget_only:'var(--stu-series-3, #bf8839)',router_only:'var(--stu-series-5, #b46588)'}[s]||'#7890a9');
 const fmt=(value,digits=2)=>formatNumber(value,digits,'N/A');
 const pct=(v,d=2)=>v==null?'N/A':fmt(v,d)+' %';
@@ -78,28 +78,49 @@ function researchPaths() {
   return add(panel('Parcours de recherche'), list);
 }
 
+function historicalHighlights(vector, adaptive) {
+  const scope = scopeData.scope;
+  const summary = panel('Campagne historique D2 · Qwen 7B',
+    'Compromis observé entre le coût en tokens et le recouvrement lexical des réponses.');
+  const economy = 100 * (1 - adaptive.total_tokens / vector.total_tokens);
+  add(summary, cards([
+    ['Économie de tokens D2', pct(economy), 'Face à Vector RAG', true],
+    ['ROUGE-L D2', pct(adaptive.rouge_l_local), 'Similarité lexicale des réponses'],
+    ['ROUGE-L Vector RAG', pct(vector.rouge_l_local), 'Même jeu de questions'],
+    ['Questions finales et observations', fmt(scope.questions, 0),
+      `${fmt(scope.observations, 0)} observations · ${scopeData.systems.length} configurations · ${fmt(scope.unique_generations, 0)} générations distinctes`],
+  ]));
+  return summary;
+}
+
+function d2Pipeline() {
+  const process = panel('Parcours de la question dans D2');
+  process.append(document.getElementById('dashboard-d2-flow').content.cloneNode(true));
+  return process;
+}
+
 function overview() {
   const {v, d} = comparison();
   const audit = overviewData.audit;
   const classifier = overviewData.classification.find(row => row.model === 'tfidf_logreg');
+  const validation = panel('Validation du classifieur · TF-IDF et régression logistique',
+    `${fmt(classifier.n, 0)} questions de validation, distinctes du test final.`);
+  add(validation, defs([
+    ['Macro-F1 de validation', pct(classifier.macro_f1 * 100)],
+    ['Accuracy de validation', pct(classifier.accuracy * 100)],
+  ]));
+
   const root = el('div');
   const campaign = panel('Coût par architecture', 'Tokens d’entrée et de sortie, moyenne par réponse sur le périmètre sélectionné.');
-  const savings = el('p', 'stu-campaign-summary');
-  savings.append(el('strong', '', pct(100 * (1 - d.total_tokens / v.total_tokens))),
-    document.createTextNode(' de tokens économisés par Adaptive D2 face à Vector RAG.'));
-  add(campaign, savings, bars(scopeData.systems, 'total_tokens'));
-  add(root, corpusSummary(audit), add(el('div', 'stu-overview-grid'), campaign, researchPaths()));
+  add(campaign, bars(scopeData.systems, 'total_tokens'));
+  add(root, historicalHighlights(v, d), d2Pipeline(), validation, corpusSummary(audit),
+    add(el('div', 'stu-overview-grid'), campaign, researchPaths()));
 
-  const quality = panel('Qualité lexicale', 'ROUGE-L mesure la similarité lexicale avec les références.');
+  const quality = panel('Qualité lexicale', 'Le ROUGE-L compare la formulation des réponses à celle des références.');
   add(quality, bars(scopeData.systems, 'rouge_l_local'),
     el('p', 'small', `Adaptive D2 · ${pct(d.rouge_l_local)} (${signed(d.rouge_l_local-v.rouge_l_local)} pts vs Vector)`));
-  const protocol = panel('Périmètre des résultats', 'Campagne de test, validation du classificateur et réseau historique.');
-  add(protocol, defs([
-    ['Questions finales', `${audit.questions} questions · ${audit.generations} observations`],
-    ['Macro-F1 du classificateur', `${pct(classifier.macro_f1 * 100)} · ${classifier.n} questions de validation`],
-    ['Réseau historique', `${fmt(audit.graph.nodes, 0)} nœuds · ${fmt(audit.graph.edges, 0)} arêtes`],
-  ]));
-  add(root, add(el('div','two-col'), quality, protocol));
+  add(root, quality,
+    note('Le test final concerne ce corpus et Qwen 7B. Les relations du graphe restent des candidates et le ROUGE-L mesure uniquement la similarité lexicale.'));
   return root;
 }
 function performanceView(){const rows=scopeData.systems,{v,d}=comparison();const root=el('div');add(root,cards([['Tokens D2',fmt(d.total_tokens,1),`${signed(d.total_tokens-v.total_tokens,1)} tokens vs Vector`,true],['ROUGE-L D2',pct(d.rouge_l_local),`${signed(d.rouge_l_local-v.rouge_l_local)} pts vs Vector`],['Source Hit D2',pct(d.source_hit),`${signed(d.source_hit-v.source_hit)} pts vs Vector`],['Recouvrement lexical D2',pct(d.evidence_term_overlap),`${signed(d.evidence_term_overlap-v.evidence_term_overlap)} pts vs Vector`]]));let p=panel('Comparer les architectures','Sélectionne la métrique à afficher. Toutes les moyennes utilisent les mêmes questions.');add(p,control('Métrique','perf-metric',Object.entries(metrics).map(([k,[n]])=>[k,n]),perfMetric,v=>{perfMetric=v;render();}),bars(rows,perfMetric));let trade=panel('Qualité–coût','Un point = une architecture. Les valeurs exactes se trouvent dans le tableau ci-dessous.');add(trade,scatter(rows));const key=el('div','legend');for(const r of rows){const s=el('span');const sw=el('i',r.system==='adaptive_d2'?'d2':r.system);s.append(sw,document.createTextNode(names[r.system]));key.append(s);}add(trade,key);add(root,add(el('div','two-col'),p,trade));let t=panel('Tableau complet','Scores de récupération et de génération en % ou tokens moyens.');add(t,tableSystems(rows,['rouge_l_local','source_hit','source_rr','evidence_term_overlap','input_tokens','output_tokens','total_tokens','selected_chunks']),tableSystems(rows,['has_citation','has_invalid_citation','abstention_prefix']));add(root,t,note('Source Hit = présence du document de référence dans les passages sélectionnés. Source MRR = rang réciproque de sa première occurrence. Le recouvrement lexical des preuves est un proxy local, pas l’Evidence Recall officiel. La présence ou la validité syntaxique d’une citation ne prouve pas son bien-fondé. Le temps de génération n’est pas comparable entre systèmes car des prompts identiques ont été réutilisés.'));exportData=rows;return root;}
@@ -110,7 +131,7 @@ function semantic(){const root=el('div'),s=overviewData.semantic;const groupOpts
 function method(){const a=overviewData.audit;let root=el('div'),p=panel('Protocole et provenance','Le serveur vérifie les empreintes et les correspondances avant de présenter les résultats.');add(p,defs([['Corpus','GraphRAG-Bench — Novel et Medical'],['Test final',`${a.questions} questions · ${a.generations} observations · ${a.unique_generations} générations distinctes`],['Évaluation qualitative',`${a.blind_cases} dossiers anonymisés · 96 observations · 16 questions`],['Questions réservées',`${a.reserved_questions} exclues de l’API de rejeu`],['Archives vérifiées',a.archives_verified],['Fichiers sémantiques',a.semantic_files_verified],['Empreinte du bundle',a.bundle_sha256],['Protocole figé',a.protocol_sha256],['Campagne Qwen',a.generation_campaign]]));let g=panel('Configuration du routage','Valeurs originales, non modifiées après le test.');add(g,defs(Object.entries(overviewData.d2_config.thresholds).map(([k,v])=>[k,v])),defs(Object.entries(overviewData.d2_config.graph_config).map(([k,v])=>[k,v])));let l=panel('Limites et lecture des résultats');for(const t of ['Le test comporte 80 questions échantillonnées, et non l’intégralité du benchmark. Les documents peuvent induire une dépendance entre questions. Le domaine médical est représenté par un seul document agrégé.','La qualité lexicale et la suffisance des preuves ne démontrent pas la correction clinique. Les relations du graphe sont des relations syntaxiques candidates.','Les 16 questions d’analyse sémantique ont été évaluées par ChatGPT. Le juge Mistral a échoué sur la validation réelle ; ses scores ne sont pas utilisés comme résultats finaux.','Les scores de validation du classificateur ne sont pas des scores de test final. Les temps de génération par architecture ne sont pas comparables en raison de la déduplication des prompts.','Le serveur scientifique est privé et local. Ne pas partager ce port avec les évaluateurs, ni les archives contenant les correspondances anonymes. Le service d’annotation séparé reste inchangé.'])l.append(el('p','',t));add(root,p,g,l);return root;}
 const renderers={overview,performance:performanceView,routing,statistics,classification,semantic,method};
 function render(){if(!overviewData||!scopeData||pending)return;exportData=null;const [title,subtitle]=pages[page];$('page-title').textContent=title;$('subtitle').textContent=subtitle;$('eyebrow').textContent=page==='semantic'?'ÉVALUATION EXPLORATOIRE':page==='overview'?'ESPACE SCIENTIFIQUE':'CAMPAGNE HISTORIQUE';$('filters').hidden=!['overview','performance','routing','statistics'].includes(page);$('scope-note').textContent=scopeText();$('content').replaceChildren(renderers[page]());$('export').hidden=!exportData;}
-async function refresh(){const id=++requestId;pending=true;$('loading').hidden=false;$('error').hidden=true;$('export').hidden=true;$('content').replaceChildren();const params=new URLSearchParams();if($('domain').value)params.set('domain',$('domain').value);if($('complexity').value)params.set('label',$('complexity').value);try{const data=await api('/api/dashboard/scope?'+params);if(id!==requestId)return;scopeData=data;pending=false;render();}catch(e){if(id!==requestId)return;$('error').textContent='Impossible de charger les résultats : '+e.message;$('error').hidden=false;$('content').replaceChildren();$('export').hidden=true;}finally{if(id===requestId){pending=false;$('loading').hidden=true;}}}
+async function refresh(){const id=++requestId;pending=true;$('loading').hidden=false;$('error').hidden=true;$('export').hidden=true;$('content').replaceChildren();const params=new URLSearchParams();if($('domain').value)params.set('domain',$('domain').value);if($('complexity').value)params.set('label',$('complexity').value);try{const endpoint=page==='overview'?'/api/dashboard/home':'/api/dashboard/scope';const data=await api(endpoint+'?'+params);if(id!==requestId)return;if(page==='overview'){overviewData=data;catalogData=data.catalog;}scopeData=data;pending=false;render();}catch(e){if(id!==requestId)return;$('error').textContent='Impossible de charger les résultats : '+e.message;$('error').hidden=false;$('content').replaceChildren();$('export').hidden=true;}finally{if(id===requestId){pending=false;$('loading').hidden=true;}}}
 function exportCSV(){if(!exportData?.length)return;const keys=Object.keys(exportData[0]),escape=v=>'"'+String(v??'').replaceAll('"','""')+'"';const csv='\ufeff'+[keys.map(escape).join(';'),...exportData.map(r=>keys.map(k=>escape(r[k])).join(';'))].join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=el('a');a.href=url;a.download=`agrag_${page}_${page==='semantic'?semGroup+'_'+(semValue||'all'):($('domain').value||'all')+'_'+($('complexity').value||'all')}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 const viewFilters = [['domain', 'domain'], ['complexity', 'label']];
 for (const [id, key] of viewFilters) {
@@ -129,8 +150,7 @@ for (const [id, key] of viewFilters) {
 $('export').addEventListener('click', exportCSV);
 (async () => {
   try {
-    const catalogRequest = page === 'overview' ? api('/api/studio/catalog').catch(() => null) : Promise.resolve(null);
-    [overviewData, catalogData] = await Promise.all([api('/api/dashboard/overview'), catalogRequest]);
+    if (page !== 'overview') overviewData = await api('/api/dashboard/overview');
     await refresh();
   } catch (error) {
     $('loading').hidden = true;

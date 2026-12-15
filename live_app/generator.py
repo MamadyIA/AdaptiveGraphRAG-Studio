@@ -1,5 +1,6 @@
 """Run a private, short-lived llama.cpp instance. Never use an external LLM."""
 import json, os, socket, subprocess, time, urllib.request, urllib.error
+from contextlib import contextmanager
 from . import settings as s
 
 # Do not use proxy environment variables for loopback API traffic.
@@ -43,7 +44,8 @@ def complete(result,limit,request_fn=request):
         mode='live_cpu_demonstration',generator='Qwen2.5-1.5B-Instruct GGUF Q4_K_M',generation_model_sha256=s.GGUF_SHA)
     return result
 
-def generate(result,limit,log_path,progress):
+@contextmanager
+def local_server(log_path,progress):
     if port_busy():raise RuntimeError('Le port 8080 est deja utilise. Arrete ton ancien llama-server avant le mode direct.')
     exe=s.executable()
     if not s.GGUF.is_file() or s.sha_file(s.GGUF)!=s.GGUF_SHA:raise RuntimeError('Fichier Qwen GGUF absent ou empreinte SHA-256 incorrecte.')
@@ -61,10 +63,14 @@ def generate(result,limit,log_path,progress):
                 time.sleep(.6)
             else:raise RuntimeError('Delai de demarrage llama.cpp depasse.')
             if p.poll() is not None:raise RuntimeError('llama-server arrete.')
-            progress('generation')
-            return complete(result,limit)
+            yield
         finally:
             if p.poll() is None:
                 p.terminate()
                 try:p.wait(timeout=8)
                 except subprocess.TimeoutExpired:p.kill();p.wait()
+
+def generate(result,limit,log_path,progress):
+    with local_server(log_path,progress):
+        progress('generation')
+        return complete(result,limit)

@@ -5,15 +5,16 @@ from html import escape
 import json
 import sqlite3
 from pathlib import Path
-from threading import Lock
 from typing import Literal
 from urllib.parse import urlencode
 
-from fastapi import HTTPException, Query
+from fastapi import Query
 
 from studio_ui.shell import LAB_SECTIONS, document, section_links
 
-from .spacy_enriched import CORPUS_SHA, VERSION, ro, sha_file
+from .comparison import Comparison, G5_UNAVAILABLE as UNAVAILABLE, RETRIEVAL, TOPOLOGY, install_exports
+from .spacy_enriched import CORPUS_SHA, VERSION, ro
+from .verified import ResourceError, ResultFiles
 
 DOMAINS = {"all": "Tous les domaines", "novel": "Littéraire", "medical": "Médical"}
 ORDERS = {
@@ -23,42 +24,42 @@ ORDERS = {
     "source": ("Document (A–Z)", "source COLLATE NOCASE, id"),
 }
 PAGE_SIZE = 25
-TOPOLOGY = ("domain", "variant", "nodes", "simple_edges", "mean_degree", "components")
-RETRIEVAL = ("domain", "label", "variant", "n", "overlap", "source_hit", "mrr", "converged")
-UNAVAILABLE = "Les résultats G5 sont manquants ou leur intégrité ne peut pas être vérifiée."
 
 
 class EnrichedGraph:
     def __init__(self, folder):
         self.folder = Path(folder)
-        self.lock = Lock()
-        self.signature = None
-        self.cached = None
+        self.files = ResultFiles(self.folder, VERSION, 'graph.sqlite', unpublished=('retrieval_private.json',))
 
-    def summary(self):
-        paths = [self.folder / name for name in ("manifest.json", "summary.json", "graph.sqlite")]
-        with self.lock:
-            signature = tuple((stat.st_mtime_ns, stat.st_size) for stat in (path.stat() for path in paths))
-            if signature != self.signature:
-                manifest = json.loads(paths[0].read_text(encoding="utf-8"))
-                if manifest["version"] != VERSION or any(
-                    sha_file(path) != manifest["files"][path.name] for path in paths[1:]
-                ):
-                    raise ValueError("G5 manifest mismatch")
-                summary = json.loads(paths[1].read_text(encoding="utf-8"))
-                if summary["version"] != VERSION or summary["corpus_sha256"] != CORPUS_SHA:
-                    raise ValueError("G5 corpus mismatch")
-                self.cached = {
-                    "version": summary["version"],
-                    "protocol": summary["protocol"],
-                    "new_relations": {domain: summary["new_relations"][domain] for domain in ("novel", "medical")},
-                    "historical_relations": {domain: summary["historical_relations"][domain] for domain in ("novel", "medical")},
-                    "rule_counts": summary["rule_counts"],
-                    "topology": [{key: row[key] for key in TOPOLOGY} for row in summary["topology"]],
-                    "retrieval": [{key: row[key] for key in RETRIEVAL} for row in summary["retrieval"]],
-                }
-                self.signature = signature
-            return self.cached
+    @staticmethod
+    def _validate(_manifest, summary):
+        if summary["version"] != VERSION or summary["corpus_sha256"] != CORPUS_SHA:
+            raise ResourceError('Corpus ou version de G5 incompatible.')
+
+    def verified(self):
+        return self.files.verified(self._validate)
+
+    def summary(self, summary=None):
+        if summary is None:
+            summary = self.verified().summary
+        return {
+            "version": summary["version"],
+            "protocol": summary["protocol"],
+            "new_relations": {domain: summary["new_relations"][domain] for domain in ("novel", "medical")},
+            "historical_relations": {domain: summary["historical_relations"][domain] for domain in ("novel", "medical")},
+            "rule_counts": summary["rule_counts"],
+            "topology": [{key: row[key] for key in TOPOLOGY} for row in summary["topology"]],
+            "retrieval": [{key: row[key] for key in RETRIEVAL} for row in summary["retrieval"]],
+        }
+
+    def rule_counts(self, domain, summary):
+        if domain == 'all':
+            return sorted(summary['rule_counts'].items())
+        with closing(ro(self.folder / 'graph.sqlite')) as database:
+            rows = database.execute(
+                'SELECT rule, count(*) FROM relations WHERE domain = ? GROUP BY rule ORDER BY rule', (domain,)
+            )
+            return [(rule, count) for rule, count in rows]
 
     def relations(self, domain, query, order, page):
         where = """WHERE (? = 'all' OR domain = ?)
@@ -94,7 +95,7 @@ def relation_details(row):
     title = f'{row["subject_text"]} → {row["predicate"]} → {row["object_text"]}'
     reference = f'{row["source"]} · {row["chunk_id"]} · {row["rule"]}'
     qualifiers = json.loads(row["qualifiers"])
-    provenance = urlencode({"passage": row["chunk_id"], "domaine": row["domain"]})
+    provenance = urlencode({"passage": row["chunk_id"], "preuves_domaine": row["domain"]})
     notes = " · ".join(
         f'{key} : {", ".join(values)}' if isinstance(values, list) else key
         for key, values in qualifiers.items() if values
@@ -142,39 +143,43 @@ def relation_browser(graph, domain, query, sort, page):
 </section>'''
 
 
-def results(summary, domain):
-    localized = [(DOMAINS[d], summary["historical_relations"][d], summary["new_relations"][d])
+def results(graph, summary, domain):
+    localized = [(DOMAINS[d], summary["new_relations"][d])
                  for d in ("novel", "medical") if domain == "all" or d == domain]
-    counts = table("Construction par domaine", ["Domaine", "Relations G1", "Relations G5"], localized)
-    methods = table("Occurrences par règle", ["Règle", "Occurrences"], sorted(summary["rule_counts"].items()))
-    top = table("Topologie G1 et G5", ["Domaine", "Graphe", "Nœuds", "Arêtes simples", "Degré moyen", "Composantes"], [
+    counts = table("Construction par domaine", ["Domaine", "Relations candidates G5"], localized)
+    methods = table("Occurrences par règle", ["Règle", "Occurrences"], graph.rule_counts(domain, summary))
+    top = table("Topologie G5", ["Domaine", "Graphe", "Nœuds", "Arêtes simples", "Degré moyen", "Composantes"], [
         (DOMAINS[row["domain"]], row["variant"], row["nodes"], row["simple_edges"],
          f'{row["mean_degree"]:.3f}', row["components"])
-        for row in summary["topology"] if domain == "all" or row["domain"] == domain
+        for row in summary["topology"] if row["variant"] == "G5" and (domain == "all" or row["domain"] == domain)
     ])
-    replay = table("Récupération G1 et G5", ["Domaine", "Type", "Graphe", "N", "Recouvrement lexical", "Source Hit", "MRR"], [
+    replay = table("Récupération G5", ["Domaine", "Type", "Graphe", "N", "Recouvrement lexical", "Source Hit", "MRR"], [
         (DOMAINS[row["domain"]], row["label"], row["variant"], row["n"],
          f'{row["overlap"]:.2%}', f'{row["source_hit"]:.2%}', f'{row["mrr"]:.3f}')
-        for row in summary["retrieval"] if row["domain"] == domain
+        for row in summary["retrieval"] if row["variant"] == "G5" and row["domain"] == domain
     ])
     return f'''
 <section class="panel"><h2>Construction, topologie et récupération</h2>
-<p class="note">Rejeu exploratoire à graines vectorielles, PPR α = 0,85 et top 10 sur les 80 questions historiques.
-G5 substitue les relations spaCy enrichies aux relations historiques de G1. Les mentions historiques restent fixes.</p>
+<p class="note">Rejeu exploratoire à graines vectorielles, PPR α = 0,85 et top 10 sur les 80 questions historiques. Le top 10 fixe le nombre de passages. Ce rejeu est sans nouvelle génération ni budget de tokens égalisé.
+G5 substitue les relations spaCy enrichies aux relations historiques. Les mentions historiques restent fixes. La comparaison intergraphes et son contrôle de provenance sont disponibles dans Graph Lab.</p>
+<p class="small">Périmètre statistique de cette page : {DOMAINS[domain]}. La recherche, le tri et la pagination s’appliquent au catalogue.</p>
 {counts}{top}
 <h3>Récupération exploratoire</h3>{replay}
-<details><summary>Occurrences par règle d’extraction</summary>{methods}</details></section>'''
+<details><summary>Occurrences par règle d’extraction · {DOMAINS[domain]}</summary>{methods}</details></section>'''
 
 
-def install_enriched(app, data_path):
+def install_enriched(app, data_path, *, lab=None):
+    if lab is None:
+        from .routes import Lab
+        lab = Lab(Path(data_path).parent / 'graph_lab_v1')
     graph = EnrichedGraph(data_path)
+    comparison = Comparison(lab, graph)
+    install_exports(app, comparison)
 
     @app.get("/api/graph-lab/g5/summary")
     def g5_summary():
-        try:
-            return graph.summary()
-        except (OSError, TypeError, ValueError, KeyError):
-            raise HTTPException(503, UNAVAILABLE) from None
+        _, enriched = comparison.verified()
+        return graph.summary(enriched.summary)
 
     @app.get("/graph-lab-spacy", include_in_schema=False)
     def page(domain: str = "all", q: str = Query("", max_length=100),
@@ -182,16 +187,16 @@ def install_enriched(app, data_path):
              page: int = Query(1, ge=1, le=100_000)):
         if domain not in DOMAINS:
             domain = "all"
-        sections = section_links("Graph Lab", LAB_SECTIONS)
+        sections = section_links("Comparaison des graphes", LAB_SECTIONS)
         heading = f'''
-<div class="page-head"><div><p class="eyebrow">GRAPH LAB</p><h1>G5 · spaCy enrichi</h1>
-<p id="subtitle">Consulter les relations candidates, leurs qualificatifs et les preuves dans le corpus.</p>
+<div class="page-head"><div><p class="eyebrow">RÉSEAUX COMPLEXES</p><h1>Relations entre les entités</h1>
+<p id="subtitle">Consulter les relations candidates du graphe G5, extraites avec spaCy, et les preuves dans le corpus.</p>
 </div><a class="secondary-button" href="/graph-lab#compare">Comparer G0–G5</a></div>{sections}'''
         try:
             summary = graph.summary()
-            body = relation_browser(graph, domain, q.strip(), sort, page) + results(summary, domain)
+            body = relation_browser(graph, domain, q.strip(), sort, page) + results(graph, summary, domain)
         except FileNotFoundError:
-            return document("G5 · spaCy enrichi", heading + f'<p role="status">{UNAVAILABLE}</p>', "g5")
-        except (OSError, TypeError, ValueError, KeyError, sqlite3.Error):
-            return document("G5 · spaCy enrichi", heading + f'<p role="alert">{UNAVAILABLE}</p>', "g5", status_code=503)
-        return document("G5 · spaCy enrichi", heading + body, "g5")
+            return document("Relations entre les entités", heading + f'<p role="status">{UNAVAILABLE}</p>', "g5")
+        except (OSError, TypeError, ValueError, KeyError, AttributeError, sqlite3.Error):
+            return document("Relations entre les entités", heading + f'<p role="alert">{UNAVAILABLE}</p>', "g5", status_code=503)
+        return document("Relations entre les entités", heading + body, "g5")

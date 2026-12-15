@@ -9,7 +9,10 @@ const filters = new URLSearchParams(location.search);
 const variants = Object.keys(descriptions);
 const enabled = new Set(filters.has('graphes') ? filters.get('graphes').split(',').filter(key => variants.includes(key)) : variants);
 const domainNames = {novel: 'Littéraire', medical: 'Médical'};
-let result, enriched, offset=0,searchSeq=0,chunkSeq=0,auditSeq=0;
+const savedAuditPage = Number(filters.get('audit_page'));
+let result, enriched, selectedPassage = filters.get('passage');
+let offset = Number.isInteger(savedAuditPage) && savedAuditPage >= 1 && savedAuditPage <= 12 ? (savedAuditPage - 1) * 25 : 0;
+let searchSeq=0,chunkSeq=0,auditSeq=0;
 function el(tag,text,cls){const n=document.createElement(tag);if(text!=null)n.textContent=String(text);if(cls)n.className=cls;return n;}
 function replace(id,...nodes){$(id).replaceChildren(...nodes);}
 function fail(e){$('error').hidden=false;$('error').textContent='Erreur : '+e.message;$('loading').hidden=true;}
@@ -82,26 +85,24 @@ function renderCompare() {
     [row.variant, domainNames[row.domain], pct(row.pairs_retained_targeted_5pct, 6)]));
   replace('robustness', robust.length ? rowsRobust : el('p', 'Aucune mesure disponible pour les graphes sélectionnés.', 'muted'));
   $('compare-status').textContent = names.length ? names.join(', ') + ' · ' + (domainNames[d] || 'Tous les domaines') : 'Sélectionnez un graphe pour afficher ses mesures.';
+  for (const [id, kind] of [['export-retrieval', 'retrieval'], ['export-topology', 'topology']]) {
+    const params = new URLSearchParams({domain:d});
+    if (kind === 'retrieval') params.set('label', l);
+    for (const key of names) params.append('variant', key);
+    const download = $(id);
+    download.hidden = !names.length;
+    download.href = '/api/graph-lab/export/' + kind + '.csv?' + params;
+  }
   const link = $('g5-details');
   link.href = '/graph-lab-spacy?' + new URLSearchParams({domain:d}) + '#relations';
-}
-
-function referenceMatches(candidate) {
-  const reference = result.retrieval.filter(row => row.variant === 'G1');
-  return candidate.retrieval.filter(row => row.variant === 'G1').length === reference.length &&
-    reference.every(row => {
-      const control = candidate.retrieval.find(x => x.variant === 'G1' && x.domain === row.domain && x.label === row.label);
-      return control && ['n','overlap','source_hit','mrr','converged'].every(key => Math.abs(control[key] - row[key]) <= 1e-10);
-    });
 }
 
 async function loadEnriched() {
   const status = $('g5-status');
   try {
     const candidate = await get('/api/graph-lab/g5/summary');
-    if (!referenceMatches(candidate)) throw Error('Le contrôle G1 diffère entre les deux jeux de résultats.');
     enriched = candidate;
-    status.textContent = 'G5 remplace les relations de G1. Le contrôle G1 reproduit les mêmes agrégats de récupération. L’écart apparié, les nouveaux passages et la robustesse G5 ne sont pas disponibles.';
+    status.textContent = 'Provenance G5 vérifiée par le serveur. Les mentions historiques restent fixes et les relations sont substituées. Le contrôle G1 concorde. Les mesures appariées et la robustesse G5 sont absentes.';
   } catch (error) {
     status.textContent = 'G5 indisponible pour la comparaison. ' + error.message;
   }
@@ -111,7 +112,7 @@ async function loadEnriched() {
 
 function renderKpis() {
   const c = result.catalog;
-  const items = [['Passages vérifiés',result.integrity.chunks,'Corpus archivé'],
+  const items = [['Passages vérifiés',result.integrity.chunks,'Corpus global archivé'],
     ['Entités historiques',c.nodes.entity,'Identité limitée au document'],
     ['Unités textuelles',c.nodes.unit,'Segmentation contrôlée'],
     ['Candidats signalés',c.flagged_claims,'Sur '+number.format(c.raw_claims)+' relations']];
@@ -129,12 +130,181 @@ function renderKpis() {
 }
 function claimCard(c,heading='h4'){const n=el('article',null,'claim');n.append(el(heading,(c.subject_label||c.subject)+' — '+c.predicate+' → '+(c.object_label||c.object)));const fs=typeof c.flags==='string'?JSON.parse(c.flags):c.flags;const tag=el('span',c.active?'Conservée (non validée)':'Signalée / exclue',c.active?'flag retain':'flag');n.append(tag);Object.entries(fs).forEach(([k,v])=>n.append(el('span',k+' : '+v.join(', '),'flag')));if(c.family)n.append(el('span','Famille lexicale : '+c.family,'flag'));n.append(el('blockquote',c.evidence));if(c.verdict)n.append(el('p','Audit IA : '+(verdicts[c.verdict]||c.verdict)+' — '+(c.justification||''),'muted'));return n;}
 function claimGraph(c,u,chunk){const wrapper=el('div',null,'graph-box');const NS='http://www.w3.org/2000/svg';const svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 720 265');svg.setAttribute('role','img');svg.setAttribute('aria-label','Affirmation, sujet, objet, unité textuelle, passage et document');function shape(t,a){const n=document.createElementNS(NS,t);Object.entries(a).forEach(([k,v])=>n.setAttribute(k,v));svg.append(n);return n;}function line(x1,y1,x2,y2){shape('line',{x1,y1,x2,y2,stroke:'#8ea7b7','stroke-width':1.5,'stroke-dasharray':c.active?'none':'5 4'});}function node(x,y,w,label,sub,color){shape('rect',{x,y,width:w,height:47,rx:7,fill:color,stroke:'#b9cad6'});const t=shape('text',{x:x+w/2,y:y+18,'text-anchor':'middle',fill:'#19364c','font-size':12,'font-weight':700});t.textContent=String(label).length>32?String(label).slice(0,29)+'…':label;const b=shape('text',{x:x+w/2,y:y+34,'text-anchor':'middle',fill:'#647586','font-size':10});b.textContent=sub;}line(175,45,360,88);line(545,45,360,88);line(360,135,360,157);line(460,180,505,180);line(610,204,610,216);node(35,3,280,c.subject_label,'Entité sujet','#e4eff9');node(405,3,280,c.object_label,'Entité objet','#e4eff9');node(240,88,240,c.predicate,c.active?'Affirmation candidate active':'Affirmation exclue','#fff2db');node(250,157,210,'Unité textuelle',u?'Offsets '+u.start_char+'–'+u.end_char:'Preuve exacte','#e6f4ef');node(505,157,210,'Passage',chunk.id.length>28?chunk.id.slice(0,25)+'…':chunk.id,'#e9eef5');node(505,216,210,'Document',chunk.source,'#eef1f5');wrapper.append(svg,el('p',c.active?'Sous-graphe G4 : liens de l’affirmation, unité et provenance. Le document est hors propagation.':'Candidat du catalogue : liens pointillés illustratifs, exclus de G4.','muted'));return wrapper;}
-async function searchChunks(){const s=++searchSeq;const p=new URLSearchParams({domain:$('chunk-domain').value,q:$('search').value,limit:'50'});const rows=await get('/api/graph-lab/chunks?'+p);if(s!==searchSeq)return;const select=$('chunks');select.replaceChildren(...rows.map(r=>{const o=el('option',r.id+' · '+r.token_count+' tokens');o.value=r.id;return o;}));select.disabled=!rows.length;if(rows.some(row=>row.id===$('search').value))select.value=$('search').value;if(rows.length)await loadChunk();else replace('chunk-content',el('p','Aucun passage trouvé.','muted'));}
-async function loadChunk(){const id=$('chunks').value;if(!id)return;const s=++chunkSeq;const c=await get('/api/graph-lab/chunk/'+encodeURIComponent(id));if(s!==chunkSeq||$('chunks').value!==id)return;const root=$('chunk-content');const parts=[el('h3',c.id),el('p',c.units.length+' unités · '+c.mentions.length+' occurrences de mentions · '+c.claims.length+' affirmations candidates','muted'),el('div',c.text,'source-text')];if(c.claims.length){const label=el('label','Affirmation à visualiser'),sel=el('select'),box=el('div');c.claims.forEach((a,i)=>{const o=el('option',(i+1)+'. '+a.subject_label+' — '+a.predicate+' → '+a.object_label);o.value=i;sel.append(o);});function show(){const a=c.claims[Number(sel.value)];box.replaceChildren(claimGraph(a,c.units.find(u=>u.id===a.unit),c),claimCard(a));}sel.addEventListener('change',show);label.append(sel);parts.push(label,box);show();}else parts.push(el('p','Aucune affirmation syntaxique candidate dans ce passage.','note'));const details=el('details');details.append(el('summary','Unités textuelles et mentions ('+c.units.length+')'));const list=el('div',null,'unit-list');c.units.forEach(u=>{const item=el('div',null,'unit');item.append(el('b','['+u.start_char+'–'+u.end_char+']'),el('p',u.text),el('p',c.mentions.filter(m=>m.unit===u.id).map(m=>m.label+' ('+m.type+')').join(' · '),'muted'));list.append(item);});details.append(list);parts.push(details);root.replaceChildren(...parts);}
-async function loadAudit(){const s=++auditSeq;const p=new URLSearchParams({domain:$('audit-domain').value,verdict:$('verdict').value,offset,limit:25});const rows=await get('/api/graph-lab/audit?'+p);if(s!==auditSeq)return;replace('audit-list',...rows.map(c=>{const n=claimCard(c,'h3');const link=el('button','Voir le passage '+c.chunk_id);link.addEventListener('click',async()=>{try{$('chunk-domain').value='all';$('search').value=c.chunk_id;await searchChunks();$('chunks').value=c.chunk_id;await loadChunk();$('explore').scrollIntoView();}catch(e){fail(e);}});n.append(link);return n;}));$('audit-count').textContent=rows.length?`${offset+1}–${offset+rows.length}`:'Aucun résultat';$('audit-prev').disabled=offset===0;$('audit-next').disabled=rows.length<25||offset>=275;}
-async function init(){result=await get('/api/graph-lab/summary');renderKpis();renderVariantSelection();renderCompare();const ac=result.audit.counts;replace('audit-summary',table(['Verdict IA antérieur','Conservées','Signalées','Total'],ac.map(x=>[verdicts[x.verdict],x.retained,x.flagged,x.retained+x.flagged])));$('protocol-hash').textContent='SHA-256 protocole : '+result.protocol.fingerprint;$('protocol').textContent=JSON.stringify(result.protocol,null,2);replace('limitations',...['Relations candidates non validées sémantiquement.','Pas de génération nouvelle ni de test indépendant.','Pas de fusion des entités interdocuments.','Les marqueurs ne déterminent pas à eux seuls le sens ou la vérité.','G4 enrichit la structure, pas la connaissance validée.','Comparaison non directe avec les métriques D2 historiques.'].map(t=>el('li',t)));$('loading').hidden=true;$('lab-export').hidden=false;$('content').hidden=false;await Promise.all([loadEnriched(),searchChunks(),loadAudit(),get('/api/graph-lab/pilot').then(p=>replace('pilot-status',el('p',p.status==='not_run'?'Non exécuté : aucune relation LLM produite.':`${p.status} · ${p.processed}/${p.target} passages · ${p.candidates} candidats · ${p.failed||0} échecs`,'note')))]);if(location.hash){const target=document.getElementById(location.hash.slice(1));target?.scrollIntoView();}}
-const safe=f=>(...args)=>Promise.resolve().then(()=>f(...args)).catch(fail);setOption('domain',filters.get('domaine'));
-setOption('label',filters.get('type'));
-setOption('chunk-domain',filters.get('domaine'));
-if(filters.has('passage'))$('search').value=filters.get('passage').slice(0,100);
-['domain','label'].forEach(id=>$(id).addEventListener('change',()=>{if(result){saveComparison();renderCompare();}}));$('search-btn').addEventListener('click',safe(searchChunks));$('search').addEventListener('keydown',e=>{if(e.key==='Enter')safe(searchChunks)();});$('chunk-domain').addEventListener('change',safe(searchChunks));$('chunks').addEventListener('change',safe(loadChunk));['audit-domain','verdict'].forEach(id=>$(id).addEventListener('change',safe(()=>{offset=0;return loadAudit();})));$('audit-prev').addEventListener('click',safe(()=>{offset=Math.max(0,offset-25);return loadAudit();}));$('audit-next').addEventListener('click',safe(()=>{offset+=25;return loadAudit();}));safe(init)();
+function persistSection(values) {
+  const locationURL = new URL(location.href);
+  for (const [key, value] of Object.entries(values)) {
+    if (value != null) locationURL.searchParams.set(key, value);
+    else locationURL.searchParams.delete(key);
+  }
+  history.replaceState(null, '', locationURL);
+}
+
+function persistProof(passage) {
+  persistSection({
+    passage,
+    preuves_domaine: $('chunk-domain').value === 'all' ? null : $('chunk-domain').value,
+    preuves_recherche: $('search').value.trim(),
+  });
+}
+
+async function searchChunks() {
+  const ticket = ++searchSeq;
+  ++chunkSeq;
+  const search = $('search').value.trim();
+  const params = new URLSearchParams({domain:$('chunk-domain').value,q:search,limit:'50'});
+  const select = $('chunks');
+  select.disabled = true;
+  replace('chunk-content', el('p', 'Recherche des passages…', 'muted'));
+  const rows = await get('/api/graph-lab/chunks?' + params);
+  if (ticket !== searchSeq) return;
+  select.replaceChildren(...rows.map(row => {
+    const option = el('option', row.id + ' · ' + row.token_count + ' tokens');
+    option.value = row.id;
+    return option;
+  }));
+  select.disabled = !rows.length;
+  const preferred = selectedPassage || search;
+  selectedPassage = null;
+  if (rows.some(row => row.id === preferred)) select.value = preferred;
+  if (rows.length) await loadChunk();
+  else {
+    replace('chunk-content', el('p', 'Aucun passage trouvé.', 'muted'));
+    persistProof(null);
+  }
+}
+async function loadChunk(){const id=$('chunks').value;if(!id)return;const s=++chunkSeq;const c=await get('/api/graph-lab/chunk/'+encodeURIComponent(id));if(s!==chunkSeq||$('chunks').value!==id)return;persistProof(id);const root=$('chunk-content');const parts=[el('h3',c.id),el('p',c.units.length+' unités · '+c.mentions.length+' occurrences de mentions · '+c.claims.length+' affirmations candidates','muted'),el('div',c.text,'source-text')];if(c.claims.length){const label=el('label','Affirmation à visualiser'),sel=el('select'),box=el('div');c.claims.forEach((a,i)=>{const o=el('option',(i+1)+'. '+a.subject_label+' — '+a.predicate+' → '+a.object_label);o.value=i;sel.append(o);});function show(){const a=c.claims[Number(sel.value)];box.replaceChildren(claimGraph(a,c.units.find(u=>u.id===a.unit),c),claimCard(a));}sel.addEventListener('change',show);label.append(sel);parts.push(label,box);show();}else parts.push(el('p','Aucune affirmation syntaxique candidate dans ce passage.','note'));const details=el('details');details.append(el('summary','Unités textuelles et mentions ('+c.units.length+')'));const list=el('div',null,'unit-list');c.units.forEach(u=>{const item=el('div',null,'unit');item.append(el('b','['+u.start_char+'–'+u.end_char+']'),el('p',u.text),el('p',c.mentions.filter(m=>m.unit===u.id).map(m=>m.label+' ('+m.type+')').join(' · '),'muted'));list.append(item);});details.append(list);parts.push(details);root.replaceChildren(...parts);}
+async function loadAudit() {
+  const ticket = ++auditSeq;
+  const domain = $('audit-domain').value;
+  const verdict = $('verdict').value;
+  const params = new URLSearchParams({domain,verdict,offset,limit:25});
+  const rows = await get('/api/graph-lab/audit?' + params);
+  if (ticket !== auditSeq) return;
+  persistSection({
+    audit_domaine: domain === 'all' ? null : domain,
+    verdict: verdict === 'all' ? null : verdict,
+    audit_page: offset ? offset / 25 + 1 : null,
+  });
+  replace('audit-list', ...rows.map(candidate => {
+    const card = claimCard(candidate, 'h3');
+    const button = el('button', 'Voir le passage ' + candidate.chunk_id);
+    button.addEventListener('click', safe(async () => {
+      $('chunk-domain').value = 'all';
+      $('search').value = candidate.chunk_id;
+      await loadSection('explore', true);
+      $('explore').scrollIntoView();
+    }));
+    card.append(button);
+    return card;
+  }));
+  $('audit-count').textContent = rows.length ? `${offset+1}–${offset+rows.length}` : 'Aucun résultat';
+  $('audit-prev').disabled = offset === 0;
+  $('audit-next').disabled = rows.length < 25 || offset >= 275;
+}
+
+async function loadPilot() {
+  const pilot = await get('/api/graph-lab/pilot');
+  const note = pilot.status === 'not_run' ? 'Non exécuté : aucune relation LLM produite.' :
+    `${pilot.status} · ${pilot.processed}/${pilot.target} passages · ${pilot.candidates} candidats · ${pilot.failed || 0} échecs`;
+  replace('pilot-status', el('p', note, 'note'));
+}
+
+const sectionLoaders = {explore:searchChunks, audit:loadAudit, pilot:loadPilot};
+const openedSections = new Set();
+async function loadSection(section, reload=false) {
+  if (!Object.hasOwn(sectionLoaders, section) || (!reload && openedSections.has(section))) return;
+  openedSections.add(section);
+  try {
+    await sectionLoaders[section]();
+  } catch (error) {
+    openedSections.delete(section);
+    throw error;
+  }
+}
+
+function activateFragment() {
+  const id = location.hash.slice(1);
+  if (!Object.hasOwn(sectionLoaders, id)) return;
+  safe(loadSection)(id);
+}
+
+function observeSections() {
+  const observer = new IntersectionObserver(entries => {
+    for (const {isIntersecting, target} of entries) {
+      if (isIntersecting) safe(loadSection)(target.id);
+    }
+  });
+  for (const id of Object.keys(sectionLoaders)) observer.observe($(id));
+  window.addEventListener('hashchange', activateFragment);
+  activateFragment();
+}
+
+async function init() {
+  result = await get('/api/graph-lab/summary');
+  renderKpis();
+  renderVariantSelection();
+  renderCompare();
+  replace('audit-summary', table(['Verdict IA antérieur','Conservées','Signalées','Total'],
+    result.audit.counts.map(row => [
+      verdicts[row.verdict], row.retained, row.flagged, row.retained + row.flagged
+    ])));
+  $('protocol-hash').textContent = 'SHA-256 protocole : ' + result.protocol.fingerprint;
+  $('protocol').textContent = JSON.stringify(result.protocol,null,2);
+  replace('limitations', ...[
+    'Relations candidates non validées sémantiquement.',
+    'Pas de génération nouvelle ni de test indépendant.',
+    'Pas de fusion des entités interdocuments.',
+    'Les marqueurs ne déterminent pas à eux seuls le sens ou la vérité.',
+    'Le recouvrement lexical des preuves est un proxy distinct de l’Evidence Recall officiel.',
+    'Les agrégats arrondis ne démontrent pas une égalité des résultats individuels.',
+    'Les métriques du rejeu exploratoire et de la campagne D2 ont des périmètres distincts.',
+  ].map(text => el('li', text)));
+  $('loading').hidden = true;
+  $('lab-export').hidden = false;
+  $('content').hidden = false;
+  observeSections();
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  await loadEnriched();
+}
+
+const safe = callback => (...args) => Promise.resolve().then(() => callback(...args)).catch(fail);
+setOption('domain', filters.get('domaine'));
+setOption('label', filters.get('type'));
+setOption('chunk-domain', filters.get('preuves_domaine') ?? (filters.has('passage') ? filters.get('domaine') : null));
+setOption('audit-domain', filters.get('audit_domaine'));
+setOption('verdict', filters.get('verdict'));
+$('search').value = (filters.get('preuves_recherche') ?? selectedPassage ?? '').slice(0,100);
+for (const id of ['domain','label']) {
+  $(id).addEventListener('change', () => { if (result) { saveComparison(); renderCompare(); } });
+}
+$('compare-reset').addEventListener('click', () => {
+  $('domain').value = $('label').value = 'all';
+  variants.forEach(key => enabled.add(key));
+  saveComparison();
+  renderVariantSelection();
+  renderCompare();
+});
+$('search-btn').addEventListener('click', safe(() => loadSection('explore', true)));
+$('search').addEventListener('keydown', event => {
+  if (event.key === 'Enter') safe(loadSection)('explore', true);
+});
+$('chunk-domain').addEventListener('change', safe(() => loadSection('explore', true)));
+$('chunks').addEventListener('change', safe(loadChunk));
+$('proof-reset').addEventListener('click', safe(() => {
+  selectedPassage = null;
+  $('search').value = '';
+  $('chunk-domain').value = 'all';
+  return loadSection('explore', true);
+}));
+function restartAudit() {
+  offset = 0;
+  return loadSection('audit', true);
+}
+for (const id of ['audit-domain','verdict']) $(id).addEventListener('change', safe(restartAudit));
+$('audit-reset').addEventListener('click', safe(() => {
+  $('audit-domain').value = $('verdict').value = 'all';
+  return restartAudit();
+}));
+$('audit-prev').addEventListener('click', safe(() => { offset=Math.max(0,offset-25);return loadSection('audit',true); }));
+$('audit-next').addEventListener('click', safe(() => { offset+=25;return loadSection('audit',true); }));
+safe(init)();

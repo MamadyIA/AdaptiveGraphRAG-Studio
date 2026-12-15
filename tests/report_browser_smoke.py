@@ -21,11 +21,11 @@ with TestClient(create_app(store=ResourceStore(os.environ['STUDIO_RESOURCES']),t
         for x in paths:html=html.replace(f'<link rel="stylesheet" href="{x}">','')
         html=html.replace('<script defer src="/scientific-report.js"></script>','')
         from itertools import product
-        payload={'/api/scientific-report':c.get('/api/scientific-report').json()}
+        payload={'/api/scientific-report?projection=rapport':c.get('/api/scientific-report?projection=rapport').json()}
         from urllib.parse import urlencode
         for domain,label in product(['','novel','medical'],['','fact_retrieval','complex_reasoning','contextual_summarize','creative_generation']):
             q=urlencode({k:v for k,v in [('domain',domain),('label',label)] if v})
-            url='/api/dashboard/scope?'+q
+            url='/api/dashboard/scope?projection=rapport'+('&'+q if q else '')
             payload[url]=c.get(url).json()
         page.set_content(html);page.add_style_tag(content=css)
         page.evaluate('(d)=>{window.fetch=async(url)=>({ok:Object.hasOwn(d,url),status:Object.hasOwn(d,url)?200:404,json:async()=>d[url]})}',payload)

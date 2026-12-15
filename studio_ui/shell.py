@@ -17,36 +17,43 @@ class Destination:
     icon: str
 
 
-GROUPS = (
-    ("Vue d’ensemble", (
-        Destination("overview", "Accueil scientifique", "/", "▦"),
-    )),
-    ("Expérimentations RAG", (
-        Destination("performance", "Résultats comparatifs", "/?vue=performance", "▥"),
-        Destination("routing", "Routage et ablations", "/?vue=routing", "⇄"),
-        Destination("statistics", "Analyse statistique", "/?vue=statistics", "±"),
-        Destination("classification", "Classification", "/?vue=classification", "⊞"),
-        Destination("playground", "Playground RAG", "/playground", "▷"),
+PRIMARY_NAV = (
+    Destination("overview", "Accueil", "/overview", "▦"),
+    Destination("article", "Article", "/overview#article", "▤"),
+    Destination("architecture", "Architectures", "/overview#architecture", "⇄"),
+    Destination("networks", "Réseaux", "/overview#reseaux", "⊛"),
+    Destination("results", "Résultats", "/overview#resultats", "▥"),
+    Destination("demonstration", "Démonstration", "/overview#demonstration", "▷"),
+    Destination("conclusion", "Conclusion", "/overview#perspectives", "✓"),
+)
+
+ADVANCED_GROUPS = (
+    ("Démonstrations et essais", (
+        Destination("playground", "Tester une question", "/playground", "▷"),
+        Destination("demo-v2", "Démonstration V2", "/v2", "⟡"),
+        Destination("demo-d3", "Démonstration D3 autonome", "/d3", "⇢"),
         Destination("live-guide", "RAG en direct", "/studio/live", "◉"),
     )),
-    ("Réseaux complexes", (
-        Destination("lab", "Graph Lab", "/graph-lab", "⊛"),
-        Destination("explorer", "Explorateur de réseaux", "/graph-explorer", "⌘"),
+    ("Investigation des réseaux", (
+        Destination("lab", "Comparaison des graphes", "/graph-lab", "⊛"),
+        Destination("explorer", "Explorer le réseau", "/graph-explorer", "⌘"),
         Destination("topology", "Analyse topologique", "/network-analysis", "∿"),
+        Destination("g5", "Relations entre les entités", "/graph-lab-spacy", "⇢"),
+        Destination("evidence", "Sources documentaires", "/graph-lab#explore", "▤"),
+        Destination("audit", "Vérification des relations", "/graph-lab#audit", "✓"),
     )),
-    ("Connaissances", (
-        Destination("g5", "Relations candidates · G5", "/graph-lab-spacy", "⇢"),
-        Destination("evidence", "Passages et preuves", "/graph-lab#explore", "▤"),
-        Destination("audit", "Audit des relations", "/graph-lab#audit", "✓"),
+    ("Détails scientifiques", (
+        Destination("performance", "Résultats comparatifs", "/?vue=performance", "▥"),
+        Destination("routing", "Choix des stratégies et rôle des composants", "/?vue=routing", "⇄"),
+        Destination("statistics", "Analyse statistique", "/?vue=statistics", "±"),
+        Destination("classification", "Classification des questions", "/?vue=classification", "⊞"),
         Destination("semantic", "Analyse des réponses", "/?vue=semantic", "≋"),
-    )),
-    ("Recherche scientifique", (
         Destination("report", "Rapport scientifique", "/scientific-report", "▤"),
-        Destination("method", "Méthodologie", "/?vue=method", "≡"),
+        Destination("method", "Méthodologie détaillée", "/?vue=method", "≡"),
         Destination("repro", "Protocoles et exports", "/graph-lab#protocol-section", "⇩"),
     )),
     ("Système", (
-        Destination("diagnostic", "Ressources et diagnostic", "/studio/diagnostic", "◎"),
+        Destination("diagnostic", "État du système", "/studio/diagnostic", "◎"),
         Destination("docs", "Documentation API", "/docs", "{}"),
     )),
 )
@@ -60,9 +67,9 @@ LIVE_GROUPS = (
 
 LAB_SECTIONS = (
     ("Comparaison G0–G5", "/graph-lab#compare"),
-    ("Relations G5", "/graph-lab-spacy#relations"),
-    ("Passages et preuves", "/graph-lab#explore"),
-    ("Audit des relations", "/graph-lab#audit"),
+    ("Relations entre les entités", "/graph-lab-spacy#relations"),
+    ("Sources documentaires", "/graph-lab#explore"),
+    ("Vérification des relations", "/graph-lab#audit"),
     ("Pilote", "/graph-lab#pilot"),
     ("Protocole", "/graph-lab#protocol-section"),
 )
@@ -74,35 +81,42 @@ def section_links(label, sections):
 
 
 def shell(active, *, live=False):
-    groups = LIVE_GROUPS if live else GROUPS
-    navigation = []
-    current_group, current_label = "", ""
-    for index, (group, destinations) in enumerate(groups):
-        items = []
+    def items(destinations):
+        links = []
         for item in destinations:
             selected = ' aria-current="page"' if item.key == active else ""
-            if selected:
-                current_group, current_label = group, item.label
-            items.append(
+            links.append(
                 f'<li><a href="{escape(item.href)}" data-destination="{item.key}"{selected}>'
                 f'<span class="stu-nav-icon" aria-hidden="true">{escape(item.icon)}</span>'
-                f'{escape(item.label)}</a></li>'
+                f'<span class="stu-nav-label">{escape(item.label)}</span></a></li>'
             )
-        navigation.append(f'<div class="stu-nav-group"><p id="stu-group-{index}">{group}</p>'
-                          f'<ul aria-labelledby="stu-group-{index}" role="list">{"".join(items)}</ul></div>')
+        return "".join(links)
+
+    groups = LIVE_GROUPS if live else ADVANCED_GROUPS
+    grouped = "".join(f'<div class="stu-nav-group"><p id="stu-group-{index}">{group}</p>'
+                      f'<ul aria-labelledby="stu-group-{index}" role="list">{items(destinations)}</ul></div>'
+                      for index, (group, destinations) in enumerate(groups))
+    navigation = grouped if live else (
+        f'<ul class="stu-nav-primary" aria-label="Parcours scientifique" role="list">{items(PRIMARY_NAV)}</ul>'
+        f'<details class="stu-advanced"><summary>Outils avancés</summary>{grouped}</details>'
+    )
+    current_group, current_label = next(
+        ((group, item.label) for group, destinations in (groups if live else (("", PRIMARY_NAV), *groups))
+         for item in destinations if item.key == active),
+        ("", ""),
+    )
 
     footer = ("Arrêtez le mode 2 dans le lanceur, puis choisissez le mode 1 pour l’espace scientifique."
               if live else "Poste local · Espace scientifique")
-    group_crumb = f'<span>{current_group}</span><span aria-hidden="true">/</span>'
-    if current_group == current_label:
-        group_crumb = ""
+    group_crumb = (f'<span>{current_group}</span><span aria-hidden="true">/</span>'
+                   if current_group and current_group != current_label else "")
     return f'''
 <a class="stu-skip" href="#main">Aller au contenu</a>
 <div class="stu-shell">
 <aside class="stu-sidebar" id="stu-sidebar" aria-label="Barre latérale">
-  <a class="stu-brand" href="/"><span class="stu-mark" aria-hidden="true">A<span>G</span></span>
+  <a class="stu-brand" href="{"/" if live else "/overview"}"><span class="stu-mark" aria-hidden="true">A<span>G</span></span>
     <span><strong>AdaptiveGraphRAG</strong><small>Studio de recherche</small></span></a>
-  <nav class="stu-nav" aria-label="Navigation scientifique">{"".join(navigation)}</nav>
+  <nav class="stu-nav" aria-label="Navigation scientifique">{navigation}</nav>
   <div class="stu-sidebar-footer">{footer}</div>
 </aside>
 <div class="stu-workspace">
@@ -111,7 +125,7 @@ def shell(active, *, live=False):
     <span aria-hidden="true">☰</span><span class="stu-hide-small"> Navigation</span><span class="stu-sr-only stu-only-small">Navigation</span>
   </button>
   <nav class="stu-breadcrumb" aria-label="Fil d’Ariane">
-    <a href="/">Studio</a><span aria-hidden="true">/</span>{group_crumb}<span id="stu-location" aria-current="page">{current_label}</span>
+    <a href="{"/" if live else "/overview"}">Studio</a><span aria-hidden="true">/</span>{group_crumb}<span id="stu-location" aria-current="page">{current_label}</span>
   </nav>
   <div class="stu-utilities">
     <label class="stu-sr-only" for="stu-theme">Thème</label>
@@ -164,3 +178,7 @@ def install_assets(app):
     @app.get("/studio/shell.js", include_in_schema=False)
     def script():
         return FileResponse(WEB / "shell.js", media_type="application/javascript")
+
+    @app.get("/studio/d3-flow.js", include_in_schema=False)
+    def d3_flow():
+        return FileResponse(WEB / "d3-flow.js", media_type="application/javascript")

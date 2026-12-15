@@ -118,7 +118,8 @@ def test_g5_relation_filters_and_pagination(scientific):
 
 
 def test_service_isolation(store, scientific, tmp_path):
-    isolated = ("/studio/shell.js", "/graph-lab-spacy", "/api/graph-lab/g5/summary", "/studio/diagnostic")
+    isolated = ("/studio/shell.js", "/graph-lab-spacy", "/api/graph-lab/g5/summary", "/studio/diagnostic",
+                "/api/graph-lab/export/retrieval.csv", "/api/graph-lab/export/topology.csv", "/api/dashboard/home")
     with TestClient(create_eval(store=store, db_path=tmp_path / "eval.sqlite", testing=True)) as evaluator:
         for path in isolated:
             assert evaluator.get(path).status_code == 404
@@ -129,3 +130,29 @@ def test_service_isolation(store, scientific, tmp_path):
         assert set(StudioMarkup(live.get("/").text).links) == {"live", "docs"}
     for path in ("/api/cases/next", "/api/export/json", "/api/live/ready", "/graph-lab/g5/retrieval_private.json"):
         assert scientific.get(path).status_code == 404
+
+
+@pytest.mark.parametrize('parameters', [{}, {'domain':'medical', 'label':'fact_retrieval'}])
+def test_home_uses_frozen_scope_without_bootstrap(scientific, parameters, monkeypatch):
+    from dashboard_app import analytics
+
+    archived = scientific.get('/api/dashboard/scope', params=parameters).json()
+    def bootstrap_forbidden(*args, **kwargs):
+        pytest.fail('The overview does not need bootstrap intervals')
+    monkeypatch.setattr(analytics.np.random, 'default_rng', bootstrap_forbidden)
+    response = scientific.get('/api/dashboard/home', params=parameters)
+    assert response.status_code == 200
+    home = response.json()
+    assert home['scope'] == archived['scope'] and home['systems'] == archived['systems']
+    assert home['catalog']['documents'] == 21
+    assert home['classification'] == scientific.get('/api/dashboard/overview').json()['classification']
+
+
+def test_exports_are_aggregate_only(scientific, store):
+    for name in ('retrieval.csv','topology.csv'):
+        response = scientific.get('/api/graph-lab/export/' + name)
+        assert response.status_code == 200
+        assert not any(key in response.text for key in store.reserved_uids)
+        assert not set(response.text.splitlines()[0].split(',')) & {
+            'uid','qid','chunk_id','question','reference_answer','mapping','selected','evidence',
+        }

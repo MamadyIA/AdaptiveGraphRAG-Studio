@@ -1,37 +1,55 @@
 """Local read-only endpoints. Never reveal reserved benchmark questions or gold labels."""
-import csv,hashlib,io,json,sqlite3,threading
+import csv,io,json,sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 from typing import Literal
 from fastapi import HTTPException,Query
 from fastapi.responses import FileResponse,Response
 from .protocol import BUNDLE_SHA,VERSION,fingerprint
+from .verified import ResourceError, ResultFiles
 from studio_ui.shell import LAB_SECTIONS, page_response, section_links
 WEB=Path(__file__).resolve().parent/'web'
 DATA=Path(__file__).resolve().parents[1]/'data'/'graph_lab_v1'
 Domain=Literal['novel','medical','all']
 class Lab:
-    def __init__(self,data):self.data=Path(data);self.lock=threading.Lock();self.cache=None;self.signature=None
+    def __init__(self, data):
+        self.data = Path(data)
+        self.files = ResultFiles(self.data, VERSION, 'lab.sqlite')
+
+    @staticmethod
+    def _validate(manifest, summary):
+        publication = summary['protocol']
+        material = {key: value for key, value in publication.items() if key != 'fingerprint'}
+        if manifest['source_sha256'] != BUNDLE_SHA or material['bundle_sha256'] != BUNDLE_SHA:
+            raise ResourceError('Archive source du protocole différente.')
+        digest = publication['fingerprint']
+        if digest != manifest['protocol_sha256'] or digest != fingerprint(material):
+            raise ResourceError('Empreinte du protocole différente.')
+
+    def verified(self):
+        try:
+            return self.files.verified(self._validate)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            raise HTTPException(503, 'Résultats G0–G4 absents ou non conformes. Vérifiez le manifeste, le protocole et la base du laboratoire.') from None
+
     def summary(self):
-        with self.lock:
-            try:
-                paths=[self.data/x for x in ['manifest.json','summary.json','lab.sqlite']];sig=tuple((p.stat().st_mtime_ns,p.stat().st_size) for p in paths)
-                if self.cache is not None and sig==self.signature:return self.cache
-                m=json.loads(paths[0].read_text(encoding='utf-8'))
-                if m['source_sha256']!=BUNDLE_SHA or m['version']!=VERSION or set(m['files'])!={'summary.json','lab.sqlite'}:raise ValueError('Manifeste incompatible')
-                for p in paths[1:]:
-                    with p.open('rb') as resource:
-                        if hashlib.file_digest(resource, 'sha256').hexdigest() != m['files'][p.name]:
-                            raise ValueError('Empreinte incompatible')
-                s=json.loads(paths[1].read_text(encoding='utf-8'));p=s['protocol'];h=p['fingerprint']
-                if h!=m['protocol_sha256'] or h!=fingerprint({k:v for k,v in p.items() if k!='fingerprint'}):raise ValueError('Protocole incompatible')
-                self.cache=s;self.signature=sig;return s
-            except (OSError,ValueError,KeyError,TypeError):raise HTTPException(503,'Résultats du laboratoire absents ou non conformes. Vérifier data/graph_lab_v1 ou reconstruire avec le guide.') from None
+        return self.verified().summary
+
+    @contextmanager
+    def connection(self):
+        database = sqlite3.connect((self.data / 'lab.sqlite').resolve().as_uri() + '?mode=ro', uri=True)
+        database.row_factory = sqlite3.Row
+        try:
+            yield database
+        finally:
+            database.close()
+
     @contextmanager
     def conn(self):
-        self.summary();c=sqlite3.connect((self.data/'lab.sqlite').resolve().as_uri()+'?mode=ro',uri=True);c.row_factory=sqlite3.Row
-        try:yield c
-        finally:c.close()
+        self.verified()
+        with self.connection() as database:
+            yield database
+
     def search(self,domain,query,limit):
         with self.conn() as c:
             return [dict(r) for r in c.execute('''SELECT id,domain,source,number,token_count FROM chunks WHERE (?='all' OR domain=?) AND instr(lower(id),lower(?))>0 ORDER BY domain,source,number LIMIT ?''',(domain,domain,query,limit))] if query else [dict(r) for r in c.execute('SELECT id,domain,source,number,token_count FROM chunks WHERE (?=\'all\' OR domain=?) ORDER BY domain,source,number LIMIT ?',(domain,domain,limit))]
@@ -59,11 +77,11 @@ class Lab:
 def install_graph_lab(app,*,data_path=DATA):
     lab=Lab(data_path)
     from .enriched_web import install_enriched
-    install_enriched(app, data_path=Path(data_path).parent / "graph_lab_spacy_v1")
+    install_enriched(app, data_path=Path(data_path).parent / "graph_lab_spacy_v1", lab=lab)
     @app.get('/graph-lab',include_in_schema=False)
     def page():
         template = (WEB / 'index.html').read_text(encoding='utf-8')
-        return page_response(template.replace('<!-- studio:lab-sections -->', section_links('Graph Lab', LAB_SECTIONS)), 'lab')
+        return page_response(template.replace('<!-- studio:lab-sections -->', section_links('Comparaison des graphes', LAB_SECTIONS)), 'lab')
     @app.get('/graph-lab.js',include_in_schema=False)
     def js():return FileResponse(WEB/'lab.js',media_type='application/javascript')
     @app.get('/graph-lab.css',include_in_schema=False)

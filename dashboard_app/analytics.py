@@ -20,22 +20,45 @@ def summarize(rows):
         field: float(np.mean([r[field] for r in rows[system]]) * scale)
         for field, scale in METRICS.items()}} for system in SYSTEMS]
 
-def build_scope(store, domain=None, label=None):
+def _observations(store, domain, label):
     questions = sorted((q for q in store.questions.values()
                         if (domain is None or q['domain'] == domain)
                         and (label is None or q['label'] == label)),
                         key=lambda q:(q['domain'],q['label'],q['uid']))
     uids = [q['uid'] for q in questions]
     rows = {s:[store.generations[(u,s)] for u in uids] for s in SYSTEMS}
+    return questions, rows
+
+
+def _scope_summary(questions, rows, domain, label):
+    return {
+        'domain': domain,
+        'label': label,
+        'questions': len(questions),
+        'observations': len(questions) * len(SYSTEMS),
+        'unique_generations': len({row['job_id'] for values in rows.values() for row in values}),
+    }
+
+
+def build_home_scope(store, domain=None, label=None):
+    questions, rows = _observations(store, domain, label)
+    return {
+        'scope': _scope_summary(questions, rows, domain, label),
+        'systems': summarize(rows),
+    }
+
+
+def build_scope(store, domain=None, label=None, *, interval_metrics=CI_METRICS, baselines=SYSTEMS[:-1]):
+    questions, rows = _observations(store, domain, label)
     summary = summarize(rows)
     strata = [list(g) for _,g in groupby(range(len(questions)), key=lambda i:(questions[i]['domain'],questions[i]['label']))]
     rng = np.random.default_rng(BOOT_SEED)
     indices = np.concatenate([rng.choice(g,size=(BOOTSTRAPS,len(g)),replace=True) for g in strata],axis=1)
     paired = []
-    for metric in CI_METRICS:
+    for metric in interval_metrics:
         scale = METRICS[metric]
         x = np.array([r[metric] for r in rows['adaptive_d2']],dtype=float)
-        for baseline in SYSTEMS[:-1]:
+        for baseline in baselines:
             y = np.array([r[metric] for r in rows[baseline]],dtype=float)
             delta = x-y
             boot = delta[indices].mean(axis=1)*scale
@@ -53,9 +76,25 @@ def build_scope(store, domain=None, label=None):
         sub = {s:[r for r in rows[s] if r['label']==cat] for s in SYSTEMS}
         if sub[SYSTEMS[0]]:
             by_label.extend({'label':cat,**r} for r in summarize(sub))
-    return {'scope':{'domain':domain,'label':label,'questions':len(uids),'observations':len(uids)*len(SYSTEMS),'unique_generations':len({r['job_id'] for rr in rows.values() for r in rr})},
+    return {'scope':_scope_summary(questions, rows, domain, label),
             'systems':summary,'routing':routing,'by_label':by_label,'paired':paired,
             'bootstrap':{'resamples':BOOTSTRAPS,'seed':BOOT_SEED,'stratification':'domain,label','unit':'paired question','confidence':.95,'method':'percentile','strata':len(strata)}}
+
+def cached_scope(store, cache, domain=None, label=None, *, report=False):
+    # The printable report only shows the two Vector intervals. The complete
+    # API keeps every interval and the exact same resample sequence.
+    key = (domain, label, 'rapport') if report else (domain, label)
+    if key not in cache:
+        if report:
+            cache[key] = build_scope(
+                store, domain, label,
+                interval_metrics=('rouge_l_local', 'total_tokens'),
+                baselines=('vector',),
+            )
+        else:
+            cache[key] = build_scope(store, domain, label)
+    return cache[key]
+
 
 def build_overview(store):
     audit = store.audit()
