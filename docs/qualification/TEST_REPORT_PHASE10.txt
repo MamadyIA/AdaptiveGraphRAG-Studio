@@ -1,0 +1,7 @@
+Phase 10 - scientific report, Linux construction environment
+48 targeted tests passed (23.55 s): report, network analysis, dashboard, replay, playground, graph explorer. Four new report tests. No claim of full regression suite.
+Real archive: scope matches dashboard; protocol and archive fingerprints match; network aggregates match phase 9; no reserved question or blind case IDs.
+JavaScript syntax: node --check PASS.
+Offline Chromium: PASS; six sections, real TestClient payloads, classification/PPR/topology/robustness controls, domain/category and metric filters, keyboard focus, mobile width, print reset/restore, no browser errors. Transport simulated because browser navigation is blocked by administrator policy. HTTP headers checked via TestClient.
+Print: Chromium A4, exactly six pages; rendered all pages and visually checked. Browser and Windows-specific settings can change pagination.
+No new dependencies for Studio, no model execution or original research data changes. Windows live server and physical printing not tested here.

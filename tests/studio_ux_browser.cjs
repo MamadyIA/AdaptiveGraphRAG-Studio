@@ -153,7 +153,7 @@ async function validate(browser, target) {
     assert.match(await page.locator('main').innerText(),/20,41\s*%/);
     assert.match(await page.locator('main').innerText(),/82,07\s*%/);
     assert.match(await page.locator('main').innerText(),/81,56\s*%/);
-    assert.equal(await page.locator('.stu-pipeline li').count(),7);
+    assert.equal(await page.locator('#content [data-flow] [data-lane]').count(),3);
     await page.locator('#domain').selectOption('medical');
     await page.getByText(/40 questions \/ architecture/).waitFor();
     assert.match(await page.locator('main').innerText(),/82,07\s*%/);

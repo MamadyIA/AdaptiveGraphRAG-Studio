@@ -10,6 +10,8 @@
   <link rel="stylesheet" href="/d3/d3.css">
   <script src="/studio/d3-flow.js" defer></script>
   <script src="/overview.js" defer></script>
+  <script src="/overview-network.js" defer></script>
+  <script src="/overview-results.js" defer></script>
   <script src="/d3/d3.js" defer></script>
 </head>
 <body>
@@ -26,9 +28,8 @@
       <div class="ov-hero-copy">
         <p class="ov-kicker">Master 2 Intelligence artificielle · Réseaux complexes</p>
         <h1 id="ov-title">AdaptiveGraphRAG Studio</h1>
-        <p class="ov-lead">Récupération adaptative de connaissances et exploitation des réseaux complexes pour les systèmes RAG.</p>
-        <p class="ov-question">Quand une question justifie-t-elle de quitter la recherche vectorielle pour explorer un graphe&nbsp;?</p>
-        <div class="ov-actions"><a class="ov-button primary" href="#demonstration">Rejouer un cas D3</a><a class="ov-button" href="#resultats">Explorer les résultats</a></div>
+        <p class="ov-lead">Quand faut-il explorer un graphe pour répondre à une question&nbsp;?</p>
+        <div class="ov-actions"><a class="ov-button primary" href="#demonstration">Rejouer un cas D3</a><a class="ov-button" href="#architecture">Voir les architectures</a></div>
       </div>
       <aside class="ov-hero-flow" aria-label="Schéma simplifié">
         <h2>Une question, trois stratégies</h2>
@@ -55,87 +56,198 @@
 
   <section id="article" class="ov-section" aria-labelledby="ov-article-title">
     <header><h2 id="ov-article-title">Article de référence</h2></header>
-    <div class="ov-citation">
-      <p>Xiang et al. · ICLR 2026</p>
-      <h3 lang="en">When to Use Graphs in RAG: A Comprehensive Analysis for Graph Retrieval-Augmented Generation</h3>
-      <a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/6c9e01d6cefbbf4cdd265032550e767f-Abstract-Conference.html">Publication ICLR</a>
-      <a href="https://arxiv.org/html/2506.05690v3#A2">Recommandations des auteurs</a>
+    <div class="ov-citation ov-paper-reference">
+      <p><cite lang="en">When to use Graphs in RAG: A Comprehensive Analysis for Graph Retrieval-Augmented Generation</cite></p>
+      <p>Zhishang Xiang, Chuanjie Wu, Qinggang Zhang, Shengyuan Chen, Zijin Hong, Xiao Huang et Jinsong Su. International Conference on Learning Representations (ICLR), 2026.</p>
+      <a href="https://proceedings.iclr.cc/paper_files/paper/2026/hash/6c9e01d6cefbbf4cdd265032550e767f-Abstract-Conference.html">Consulter la publication ICLR</a>
     </div>
-    <div class="ov-split">
-      <div class="ov-panel"><h3>Ce que montre l’article</h3>
-        <p>Le vectoriel retrouve efficacement des passages proches de la question. La segmentation peut disperser les indices nécessaires à un raisonnement multi-sauts. Un graphe bien structuré peut reconnecter ces indices.</p>
-        <p>Pour une recherche factuelle ou un passage déjà suffisant, l’exploration ajoute parfois du bruit et du coût. Les auteurs recommandent une récupération précise, des graphes de qualité et des limites explicites à la croissance du contexte.</p>
+
+    <section class="ov-paper-block" aria-labelledby="ov-paper-findings">
+      <h3 id="ov-paper-findings">Ce que montre l’article</h3>
+      <div class="ov-paper-cases">
+        <div class="ov-paper-card ov-paper-retrieval">
+          <h4>Une preuve concentrée dans un passage</h4>
+          <div class="ov-paper-path"><span>Question factuelle</span><span aria-hidden="true">→</span><span>Passage ciblé</span></div>
+          <p>La recherche vectorielle est particulièrement efficace lorsque le passage trouvé suffit à répondre.</p>
+        </div>
+        <div class="ov-paper-card ov-paper-graph">
+          <h4>Des indices répartis dans plusieurs passages</h4>
+          <div class="ov-paper-path"><span>Indices dispersés</span><span aria-hidden="true">→</span><span>Relations du graphe</span><span aria-hidden="true">→</span><span>Indices réunis</span></div>
+          <p>GraphRAG peut relier les indices nécessaires à un raisonnement en plusieurs étapes.</p>
+        </div>
       </div>
-      <div class="ov-panel ov-accent"><h3>Ce que teste notre projet</h3>
-        <p>Le benchmark demande quand un graphe aide. Le Studio teste comment adapter automatiquement la stratégie en fonction de la question et du contexte déjà obtenu.</p>
-        <p>Sur la cohorte finale, D2 et D3 ont suivi les mêmes routes. Le changement observé porte principalement sur la composition des contextes GraphRAG.</p>
-        <a href="#resultats">Résultats propres au Studio</a>
+      <p class="ov-paper-note">Explorer le graphe à chaque question peut ajouter du bruit, des répétitions et du calcul. L’amélioration de la réponse reste incertaine.</p>
+      <details><summary>Les quatre tâches de GraphRAG-Bench</summary>
+        <div class="ov-four">
+          <article><h4>Recherche factuelle</h4><p>Retrouver une information ciblée.</p></article>
+          <article><h4>Raisonnement complexe</h4><p>Relier plusieurs indices pour répondre.</p></article>
+          <article><h4>Synthèse contextuelle</h4><p>Condenser un contexte distribué.</p></article>
+          <article><h4>Génération créative</h4><p>Produire un texte cohérent et ancré dans le corpus.</p></article>
+        </div>
+      </details>
+    </section>
+
+    <section class="ov-paper-block" aria-labelledby="ov-paper-recommendations">
+      <h3 id="ov-paper-recommendations">Les recommandations des auteurs</h3>
+      <div class="ov-paper-grid">
+        <div class="ov-paper-card ov-paper-retrieval">
+          <h4>Privilégier une récupération précise</h4>
+          <p class="ov-paper-original" lang="en">Prioritize precise retrieval</p>
+          <p>Retrouver les informations essentielles et limiter les répétitions.</p>
+        </div>
+        <div class="ov-paper-card ov-paper-graph">
+          <h4>Construire des graphes de qualité</h4>
+          <p class="ov-paper-original" lang="en">Build quality graphs, not just large ones</p>
+          <p>Favoriser les liens cohérents qui aident à relier plusieurs indices.</p>
+        </div>
+        <div class="ov-paper-card ov-paper-context">
+          <h4>Contrôler la croissance du contexte</h4>
+          <p class="ov-paper-original" lang="en">Actively manage context growth</p>
+          <p>Borner l’exploration et le volume de texte envoyé au modèle de langage.</p>
+        </div>
       </div>
-    </div>
-    <h3>Quatre tâches de GraphRAG-Bench</h3>
-    <div class="ov-four">
-      <article><h4>Recherche factuelle</h4><p>Retrouver une information ciblée.</p></article>
-      <article><h4>Raisonnement complexe</h4><p>Relier plusieurs indices pour répondre.</p></article>
-      <article><h4>Synthèse contextuelle</h4><p>Condenser un contexte distribué.</p></article>
-      <article><h4>Génération créative</h4><p>Produire un texte cohérent et ancré dans le corpus.</p></article>
-    </div>
+      <a class="ov-paper-source" href="https://openreview.net/pdf?id=i9q9xDMjG7#page=19">Annexe B et figure 7, page 19</a>
+    </section>
+
+    <section class="ov-paper-block ov-paper-studio" aria-labelledby="ov-paper-project">
+      <h3 id="ov-paper-project">Ce que teste notre projet</h3>
+      <p>L’article étudie quand le graphe aide. Le Studio teste comment choisir automatiquement une stratégie à partir de la catégorie de la question et des risques repérés dans le contexte initial.</p>
+      <nav class="ov-paper-map" aria-label="Des recommandations aux expériences du Studio">
+        <a class="ov-paper-axis ov-paper-retrieval" href="#architecture">
+          <strong>Récupération précise</strong><span class="ov-paper-arrow" aria-hidden="true">→</span>
+          <span>Recherche vectorielle initiale, puis détection des risques et choix entre Vector RAG, Reranking et GraphRAG.<span class="ov-paper-destination">Voir les architectures</span></span>
+        </a>
+        <a class="ov-paper-axis ov-paper-graph" href="#reseaux">
+          <strong>Qualité du graphe</strong><span class="ov-paper-arrow" aria-hidden="true">→</span>
+          <span>Construction, analyse topologique et comparaison des six variantes G0 à G5.<span class="ov-paper-destination">Explorer les réseaux</span></span>
+        </a>
+        <a class="ov-paper-axis ov-paper-context" href="#demonstration">
+          <strong>Contrôle du contexte</strong><span class="ov-paper-arrow" aria-hidden="true">→</span>
+          <span>Budgets adaptatifs D2 et intégration protégée des passages proposés par Personalized PageRank (PPR) dans D3.<span class="ov-paper-destination">Suivre la démonstration D3</span></span>
+        </a>
+      </nav>
+    </section>
+
+    <section class="ov-paper-block ov-paper-studio" aria-labelledby="ov-paper-results">
+      <h3 id="ov-paper-results">Ce que montrent nos résultats</h3>
+      <p class="ov-note">Campagne finale de récupération D3, corpus Medical et Novel. Les chiffres proviennent des archives du Studio.</p>
+      <dl class="ov-paper-grid ov-paper-results" id="ov-article-results">
+        <div class="ov-paper-card"><dt>Questions dans la campagne finale D3</dt><dd id="ov-article-questions" data-d3-stat="questions">…</dd></div>
+        <div class="ov-paper-card ov-paper-retrieval"><dt>Questions où D2 et D3 choisissent la même stratégie</dt><dd id="ov-article-routes" data-d3-stat="routes">…</dd></div>
+        <div class="ov-paper-card ov-paper-context"><dt>Questions où D3 change l’ensemble des passages par rapport à D2</dt><dd id="ov-article-changed" data-d3-stat="changed">…</dd></div>
+        <div class="ov-paper-card ov-paper-graph"><dt>Écart d’arêtes simples entre G5 et G1</dt><dd id="ov-article-edges" data-d3-stat="edges">…</dd></div>
+        <div class="ov-paper-card ov-paper-graph"><dt>Contextes protégés identiques entre G1 et G5 sur les routes GraphRAG</dt><dd id="ov-article-protected" data-d3-stat="protected">…</dd></div>
+        <div class="ov-paper-card ov-paper-context"><dt>D3 G1 comparé à Vector RAG</dt><dd class="ov-paper-pair">
+          <span><strong id="ov-article-tokens" data-d3-stat="tokens">…</strong><small>Tokens d’entrée</small></span>
+          <span><strong id="ov-article-overlap" data-d3-stat="overlap">…</strong><small>Recouvrement lexical</small></span>
+        </dd></div>
+      </dl>
+      <p class="ov-paper-note">Ces observations invitent à étudier ensemble la structure du réseau, la pertinence des passages et la maîtrise du contexte. La supériorité générale de D3 reste à établir.</p>
+      <a href="#resultats">Examiner les résultats expérimentaux</a>
+    </section>
   </section>
 
   <section id="architecture" class="ov-section" aria-labelledby="ov-architecture-title">
-    <header><h2 id="ov-architecture-title">Notre architecture D3</h2><p>Le graphe intervient à la décision du routeur. La protection s’applique à ses compléments.</p></header>
-    <nav class="stu-section-links" aria-label="Approfondir D3">
-      <a href="#methodologie">Méthodologie et classification</a>
-      <a href="/?vue=classification">Résultats de classification</a>
-      <a href="/?vue=method">Méthodologie détaillée</a>
-      <a href="/scientific-report">Rapport scientifique</a>
-    </nav>
-    <ol class="ov-lineage">
-      <li><strong>C</strong><span>Routage par complexité</span></li>
-      <li><strong>D1</strong><span>Validation par LLM</span></li>
-      <li><strong>D2</strong><span>Complexité et risques</span></li>
-      <li><strong>V2</strong><span>Lacunes et protection</span></li>
-      <li><strong>D3</strong><span>Routage et contexte protégé</span></li>
-    </ol>
+    <header><h2 id="ov-architecture-title">Comment le Studio répond</h2><p>Choisissez une architecture et ouvrez les étapes qui vous intéressent.</p></header>
     <!-- overview:flow -->
-    <p class="ov-note">Dans les 46 observations appariées, les signaux complémentaires D3 ont documenté 12 questions et les routes sont restées identiques à D2. Le schéma peut suivre les décisions du <a href="#demonstration">rejeu historique</a>.</p>
+    <p><a class="ov-button" href="#demonstration">Suivre le parcours d’une question</a></p>
     <section id="methodologie" aria-labelledby="ov-method-title">
-      <h3 id="ov-method-title">Méthodologie et classification</h3>
+      <h3 id="ov-method-title">Méthode et classification</h3>
+      <details><summary>Voir les détails scientifiques</summary>
+      <p class="ov-note">Sur 46 questions appariées, les signaux complémentaires ont documenté 12 cas. D2 et D3 ont suivi les mêmes routes.</p>
       <div class="ov-method">
-        <details open><summary>Préparer les corpus</summary><p>Corpus littéraire et médical. Segmentation historique en passages de <strong data-method="chunk_size">…</strong> tokens avec <strong data-method="chunk_overlap">…</strong> tokens de chevauchement.</p></details>
-        <details open><summary>Classer la question</summary><p>Le classificateur TF-IDF et régression logistique couvre les quatre catégories du benchmark.</p><div id="ov-classification" aria-live="polite"></div><p>Matrice de confusion du lot historique de validation · Information indisponible.</p></details>
+        <details><summary>Préparer les corpus</summary><p>Corpus littéraire et médical. Segmentation historique en passages de <strong data-method="chunk_size">…</strong> tokens avec <strong data-method="chunk_overlap">…</strong> tokens de chevauchement.</p></details>
+        <details><summary>Classer la question</summary><p>Le classificateur TF-IDF et régression logistique couvre les quatre catégories du benchmark.</p><div id="ov-classification" aria-live="polite"></div><p>Matrice de confusion du lot historique de validation · Information indisponible.</p></details>
         <details><summary>Retrouver les passages</summary><p>BGE encode question et passages. FAISS calcule un produit scalaire sur des vecteurs normalisés, équivalent à la similarité cosinus, puis retourne le top <strong data-method="top_k">…</strong>.</p></details>
         <details><summary>Reclasser les candidats</summary><p>Le cross-encoder évalue ensemble la question et chacun des <strong data-method="candidate_k">…</strong> candidats vectoriels. Le classement est ensuite réordonné selon ces scores.</p></details>
         <details><summary>Construire le graphe</summary><p>spaCy extrait les mentions et des relations candidates. Les entités sont définies à l’échelle d’un document. Les passages et offsets relient les arêtes à leur texte source.</p></details>
         <details><summary>Propager et sélectionner</summary><p>Personalized PageRank part de graines issues des passages vectoriels et des entités correspondantes. La marche redémarre vers ces graines avec une probabilité de 1 − α. Le classement final utilise les scores des passages.</p><a href="#ov-ppr">Manipuler un exemple fictif</a></details>
       </div>
+      <nav class="stu-section-links" aria-label="Approfondir D3">
+        <a href="/?vue=classification">Résultats de classification</a>
+        <a href="/?vue=method">Méthodologie détaillée</a>
+        <a href="/scientific-report">Rapport scientifique</a>
+      </nav>
+      </details>
     </section>
+    <details id="ov-ppr" class="ov-panel">
+      <summary>Comprendre Personalized PageRank</summary>
+      <p>Exemple fictif. À chaque pas, une part du score suit les liens et le reste revient au point de départ.</p>
+      <div class="ov-controls"><label>Point de départ <select id="ov-seed"><option value="0">Passage A</option><option value="3">Passage C</option></select></label><label>Part qui suit les liens <input id="ov-alpha" type="range" min="0" max="0.95" step="0.05" value="0.85"></label><button type="button" id="ov-ppr-step">Faire un pas</button><button type="button" id="ov-ppr-reset">Réinitialiser</button></div>
+      <div class="ov-ppr-map" id="ov-ppr-mass" aria-label="Masse par nœud dans la chaîne fictive"></div>
+      <p class="ov-ppr-return"><span aria-hidden="true">↶</span> <output id="ov-alpha-value"></output></p>
+      <p id="ov-ppr-state" role="status"></p>
+      <details><summary>Classement des passages et méthode</summary><ol id="ov-ppr-ranking"></ol><p>α est la probabilité de suivre un lien. À chaque itération, la fraction 1 − α revient à la graine. D3 utilise une distribution de graines issue des passages vectoriels et des entités appariées à la question.</p></details>
+    </details>
   </section>
 
   <section id="reseaux" class="ov-section" aria-labelledby="ov-network-title">
-    <header><h2 id="ov-network-title">Réseaux complexes</h2><p>Comparez les variantes, puis zoomez sur les preuves d’un voisinage documentaire.</p></header>
-    <nav class="stu-section-links" aria-label="Approfondir les réseaux">
-      <a href="/graph-lab#compare">Comparaison des graphes</a>
-      <a href="/graph-explorer">Explorer le réseau</a>
-      <a href="/network-analysis">Analyse topologique</a>
-      <a href="/graph-lab-spacy#relations">Relations entre les entités</a>
-    </nav>
-    <div class="ov-variants" role="group" aria-label="Sélection de la variante">
-      <button type="button" data-variant="G0" aria-pressed="false"><strong>G0</strong> Mentions</button>
-      <button type="button" data-variant="G1" aria-pressed="false"><strong>G1</strong> Syntaxe</button>
-      <button type="button" data-variant="G2" aria-pressed="false"><strong>G2</strong> Filtrage</button>
-      <button type="button" data-variant="G3" aria-pressed="false"><strong>G3</strong> Unités</button>
-      <button type="button" data-variant="G4" aria-pressed="false"><strong>G4</strong> Réification</button>
-      <button type="button" data-variant="G5" aria-pressed="true"><strong>G5 ← G1</strong> Enrichissement spaCy</button>
+    <header><h2 id="ov-network-title">Explorer les réseaux</h2><p>Choisissez une variante pour comparer ses liens autour d’un même point de départ.</p></header>
+    <div class="ov-panel ov-construction">
+      <div class="ov-variants" role="group" aria-label="Étapes de construction de G0 à G5">
+        <button type="button" data-variant="G0" aria-pressed="false"><strong>G0</strong><span>Relier les mentions</span></button>
+        <button type="button" data-variant="G1" aria-pressed="false"><strong>G1</strong><span>Ajouter les relations</span></button>
+        <button type="button" data-variant="G5" aria-pressed="true"><strong>G5</strong><span>Enrichir G1 avec spaCy</span></button>
+        <button type="button" data-variant="G2" aria-pressed="false"><strong>G2</strong><span>Filtrer les relations</span></button>
+        <button type="button" data-variant="G3" aria-pressed="false"><strong>G3</strong><span>Relier les extraits</span></button>
+        <button type="button" data-variant="G4" aria-pressed="false"><strong>G4</strong><span>Représenter les affirmations</span></button>
+      </div>
+      <p id="ov-variant-note" role="status"></p>
     </div>
-    <div class="ov-split ov-net">
-      <div class="ov-panel">
-        <h3>Variantes et topologie</h3>
+    <section class="ov-panel ov-network" aria-labelledby="ov-neighborhood-title">
+      <h3 id="ov-neighborhood-title">Sous-graphe documentaire</h3>
+      <div class="ov-controls ov-graph-options">
+        <label>Corpus <select id="ov-network-domain"><option value="all">Tous</option><option value="medical">Medical</option><option value="novel">Novel</option></select></label>
+        <label>Nombre de nœuds <select id="ov-network-limit"><option>25</option><option selected>50</option><option>100</option><option>200</option></select></label>
+        <label>Niveaux de voisinage <select id="ov-network-depth"><option value="1">1 niveau</option><option value="2" selected>2 niveaux</option></select></label>
+        <form id="ov-entity-form" class="ov-graph-search">
+          <label>Entité ou passage <input id="ov-entity-query" type="search" maxlength="120" placeholder="Nom, identifiant ou texte" required></label>
+          <button type="submit">Chercher</button>
+        </form>
+      </div>
+      <div class="ov-controls" id="ov-search-results" hidden>
+        <label>Résultats de recherche <select id="ov-entity"></select></label>
+      </div>
+      <p class="ov-note" id="ov-search-status" role="status" hidden></p>
+      <details id="ov-network-filters">
+        <summary>Filtres du sous-graphe</summary>
         <div class="ov-controls">
-          <label>Variante <select id="ov-graph"><option>G0</option><option>G1</option><option>G2</option><option>G3</option><option>G4</option><option selected>G5</option></select></label>
-          <label>Corpus <select id="ov-network-domain"><option value="all">Les deux</option><option value="novel">Littéraire</option><option value="medical">Médical</option></select></label>
+          <label>Document <select id="ov-network-source"><option value="">Tous les documents</option></select></label>
+          <label>Type de nœud <select id="ov-network-kind"><option value="all">Tous les types</option><option value="entity">Entité</option><option value="chunk">Passage</option><option value="unit">Unité textuelle</option><option value="claim">Affirmation</option></select></label>
+          <label>Type de relation <select id="ov-network-relation"><option value="all">Toutes les relations</option><option value="mention">Mention</option><option value="syntax">Relation candidate</option><option value="unit_in">Unité d’un passage</option><option value="unit_mention">Mention dans une unité</option><option value="claim_subject">Sujet d’une affirmation</option><option value="claim_object">Objet d’une affirmation</option><option value="claim_evidence">Preuve d’une affirmation</option></select></label>
+          <label class="ov-keep-seed"><input id="ov-network-keep" type="checkbox" checked> Garder le point de départ entre variantes</label>
         </div>
-        <p id="ov-variant-note"></p>
-        <dl id="ov-topology" class="ov-stat-grid"></dl>
+        <p class="ov-note">Le point de départ reste visible. Un filtre de type peut masquer des nœuds intermédiaires.</p>
+      </details>
+      <div class="ov-graph-toolbar">
+        <p id="ov-network-status" role="status"></p>
+        <div class="ov-controls ov-zoom" role="group" aria-label="Commandes du graphe">
+          <button type="button" id="ov-zoom-in" aria-label="Agrandir le voisinage">+</button>
+          <button type="button" id="ov-zoom-out" aria-label="Réduire le voisinage">−</button>
+          <button type="button" id="ov-zoom-reset">Recentrer</button>
+        </div>
+      </div>
+      <canvas id="ov-neighborhood" width="1000" height="540" tabindex="0" aria-label="Sous-graphe documentaire interactif" aria-describedby="ov-graph-help"></canvas>
+      <p class="ov-legend" aria-label="Types de nœuds"><span class="entity">● Entité</span><span class="passage">■ Passage</span><span class="unit">◆ Unité textuelle</span><span class="claim">▲ Affirmation</span><span>⋯ Relation candidate</span></p>
+      <p id="ov-network-diff" class="ov-graph-diff" role="status" hidden></p>
+      <p id="ov-graph-help" class="ov-note">Glissez pour déplacer le graphe. Utilisez les boutons de zoom ou les touches + et −. Sélectionnez un élément pour afficher sa provenance.</p>
+      <details id="ov-network-inspector">
+        <summary>Inspecter un nœud ou une relation</summary>
+        <div class="ov-controls">
+          <label>Nœud <select id="ov-network-node"></select></label>
+          <label>Relation <select id="ov-network-edge"></select></label>
+        </div>
+        <div id="ov-network-detail" aria-live="polite"></div>
+        <button id="ov-network-reseed" type="button" hidden>Explorer depuis ce nœud</button>
+      </details>
+      <div class="ov-graph-stats">
+        <section aria-labelledby="ov-subgraph-stats-title">
+          <h4 id="ov-subgraph-stats-title">Sous-graphe affiché</h4>
+          <dl id="ov-subgraph-stats" class="ov-stat-grid"></dl>
+        </section>
+        <section aria-labelledby="ov-fullgraph-stats-title">
+          <h4 id="ov-fullgraph-stats-title">Réseau complet du corpus</h4>
+          <dl id="ov-topology" class="ov-stat-grid"></dl>
         <details><summary>Degrés, robustesse, communautés et centralités</summary>
           <p>Les séries ci-dessous proviennent de l’analyse historique du graphe simple G1.</p>
           <div id="ov-topology-advanced"></div>
@@ -144,63 +256,60 @@
           <p id="ov-robustness"></p>
           <p><a href="/network-analysis#degree-figure">Distribution des degrés</a> · <a href="/network-analysis#robustesse">Courbes de robustesse</a> · <a href="/network-analysis#centralites">Centralités calculées</a></p>
         </details>
+        </section>
       </div>
-      <div class="ov-panel">
-        <h3>Voisinage documentaire</h3>
-        <form id="ov-entity-form" class="ov-controls">
-          <label>Entité <input id="ov-entity-query" value="CNB" maxlength="120" required></label>
-          <button type="submit">Chercher</button>
-        </form>
-        <label for="ov-entity">Entité trouvée</label> <select id="ov-entity"></select>
-        <div class="ov-controls ov-zoom">
-          <button type="button" id="ov-zoom-in" aria-label="Agrandir le voisinage">+</button>
-          <button type="button" id="ov-zoom-out" aria-label="Réduire le voisinage">−</button>
-          <button type="button" id="ov-zoom-reset">Recentrer</button>
-        </div>
-        <canvas id="ov-neighborhood" width="600" height="330" aria-label="Sous-graphe documentaire. La liste accessible des voisins suit le graphique."></canvas>
-        <p class="ov-note" id="ov-network-status" role="status"></p>
-        <p class="ov-legend"><span class="entity">● Entité</span><span class="passage">■ Passage</span><span>⋯ Relation candidate</span></p>
-        <details><summary>Voisins et preuves textuelles</summary><ul id="ov-neighbors"></ul><div id="ov-passage"></div></details>
-      </div>
-    </div>
-    <details id="ov-ppr" class="ov-panel">
-      <summary>Manipuler Personalized PageRank</summary>
-      <p><strong>Exemple fictif.</strong> Une masse part de la graine, suit les voisins et redémarre vers la graine à chaque étape avec une probabilité de 1 − α. Les chemins archivés de D3 documentent la provenance des passages.</p>
-      <div class="ov-controls"><label>Graine <select id="ov-seed"><option value="0">Passage A</option><option value="3">Passage C</option></select></label><label>Alpha <input id="ov-alpha" type="range" min="0" max="0.95" step="0.05" value="0.85"></label><output id="ov-alpha-value"></output><button type="button" id="ov-ppr-step">Propager une fois</button><button type="button" id="ov-ppr-reset">Réinitialiser</button></div>
-      <div class="ov-ppr-map" id="ov-ppr-mass" aria-label="Masse par nœud dans la chaîne fictive"></div>
-      <p id="ov-ppr-state" role="status"></p><ol id="ov-ppr-ranking"></ol>
+    </section>
+    <details><summary>Explorer les détails du réseau</summary>
+      <nav class="stu-section-links" aria-label="Approfondir les réseaux">
+        <a href="/graph-lab#compare">Comparaison des graphes</a>
+        <a href="/graph-explorer">Explorer le réseau</a>
+        <a href="/network-analysis">Analyse topologique</a>
+        <a href="/graph-lab-spacy#relations">Relations entre les entités</a>
+      </nav>
     </details>
   </section>
 
   <section id="resultats" class="ov-section" aria-labelledby="ov-results-title">
-    <header><h2 id="ov-results-title">Résultats expérimentaux</h2><p>Campagne finale D3 · mesures de récupération sur contexte rendu.</p></header>
-    <nav class="stu-section-links" aria-label="Approfondir les résultats">
-      <a href="/?vue=performance">Comparer les architectures historiques</a>
-      <a href="/?vue=routing">Choix des stratégies et rôle des composants</a>
-      <a href="/?vue=statistics">Analyse statistique</a>
-    </nav>
-    <div class="ov-insights" id="ov-insights"></div>
-    <div class="ov-controls">
-      <label>Domaine <select id="ov-domain"><option value="all">Les deux</option><option value="novel">Littéraire</option><option value="medical">Médical</option></select></label>
+    <header><h2 id="ov-results-title">Résultats expérimentaux</h2><p id="ov-results-intro">Choisissez une campagne, puis comparez les configurations sur son périmètre.</p></header>
+    <div id="ov-campaign-filters" class="ov-controls">
+      <label>Campagne <select id="ov-campaign"><option value="d2">D2 historique</option><option value="v2">V2 exploratoire</option><option value="d3" selected>D3 finale</option></select></label>
+      <label>Corpus <select id="ov-domain"><option value="all">Tous</option><option value="medical">Medical</option><option value="novel">Novel</option></select></label>
       <label>Catégorie de référence <select id="ov-category"><option value="all">Toutes</option><option value="fact_retrieval">Recherche factuelle</option><option value="complex_reasoning">Raisonnement complexe</option><option value="contextual_summarize">Synthèse contextuelle</option><option value="creative_generation">Génération créative</option></select></label>
-      <label>Vue <select id="ov-result-view"><option value="main">Cinq bras principaux</option><option value="all">Huit bras et ablations</option></select></label>
-      <label>Graphique <select id="ov-result-chart"><option value="lexical">Recouvrement lexical</option><option value="tokens">Tokens d’entrée</option><option value="tradeoff">Recouvrement et budget</option></select></label>
     </div>
-    <div id="ov-results-plot" class="ov-panel" aria-label="Comparaison des configurations"></div>
-    <div class="ov-table"><table><caption id="ov-results-count">Observations appariées</caption>
-      <thead><tr><th scope="col">Configuration</th><th scope="col">Questions</th><th scope="col">Recouvrement</th><th scope="col">Tokens d’entrée</th><th scope="col">Latence médiane</th></tr></thead>
-      <tbody id="ov-results-body"></tbody></table></div>
-    <div class="ov-controls"><label>Question du périmètre <select id="ov-result-case"></select></label><button id="ov-open-case" type="button">Voir la trace D3</button></div>
-    <p id="ov-case-delta" role="status"></p>
-    <details><summary>Lire les ablations et les limites de comparaison</summary>
-      <ul id="ov-ablations"></ul>
-      <p>Le recouvrement lexical mesure une couverture textuelle. Les contextes de reranking historiques sont rejoués depuis l’archive. La génération comparative repose sur un seul cas apparié, avec Qwen2.5-1.5B.</p>
+    <p id="ov-result-scope" class="ov-result-scope" role="status"></p>
+    <div class="ov-result-tabs" role="tablist" aria-label="Famille de métriques">
+      <button id="ov-tab-retrieval" data-result-tab="retrieval" type="button" role="tab" aria-selected="true" aria-controls="ov-result-panel">Récupération</button>
+      <button id="ov-tab-generation" data-result-tab="generation" type="button" role="tab" aria-selected="false" aria-controls="ov-result-panel" tabindex="-1">Génération</button>
+      <button id="ov-tab-efficiency" data-result-tab="efficiency" type="button" role="tab" aria-selected="false" aria-controls="ov-result-panel" tabindex="-1">Efficacité</button>
+      <button id="ov-tab-classification" data-result-tab="classification" type="button" role="tab" aria-selected="false" aria-controls="ov-result-panel" tabindex="-1">Classification</button>
+      <button id="ov-tab-statistics" data-result-tab="statistics" type="button" role="tab" aria-selected="false" aria-controls="ov-result-panel" tabindex="-1">Analyse statistique</button>
+    </div>
+    <div id="ov-result-panel" class="ov-panel ov-result-panel" role="tabpanel" aria-labelledby="ov-tab-retrieval" tabindex="0">
+      <div class="ov-controls">
+        <label id="ov-result-stage-label" hidden>Mesures D3 <select id="ov-result-stage"><option value="retrieval">Récupération</option><option value="generation">Pilote de génération</option></select></label>
+        <label id="ov-result-view-label" hidden>Configurations D3 <select id="ov-result-view"><option value="main">Principales</option><option value="all">Avec ablations</option></select></label>
+        <label>Métrique <select id="ov-result-chart"></select></label>
+      </div>
+      <div class="ov-result-grid">
+        <div id="ov-results-plot" class="ov-result-plot" aria-label="Comparaison dans la campagne sélectionnée"></div>
+        <aside id="ov-metric-definition" class="ov-metric-definition" aria-label="Lecture de la métrique"></aside>
+      </div>
+      <div class="ov-table"><table>
+        <caption id="ov-results-count">Valeurs et observations</caption>
+        <thead id="ov-results-head"></thead>
+        <tbody id="ov-results-body"></tbody>
+      </table></div>
+      <p id="ov-result-note" class="ov-note"></p>
+      <div id="ov-result-trace" hidden>
+        <div class="ov-controls"><label>Question du périmètre <select id="ov-result-case"></select></label><button id="ov-open-case" type="button" disabled>Voir la trace D3</button></div>
+        <p id="ov-case-delta" class="ov-note"></p>
+      </div>
+    </div>
+    <details><summary>Consulter les vues scientifiques d’origine</summary>
+      <nav class="stu-section-links" aria-label="Approfondir les résultats">
+        <a href="/?vue=performance">Tableaux D2</a><a href="/?vue=routing">Ablations D2</a><a href="/?vue=statistics">Intervalles D2</a><a href="/v2">Étude V2</a><a href="/d3">Étude D3</a>
+      </nav>
     </details>
-    <div class="ov-cohorts">
-      <a href="/?vue=performance"><strong>D2 historique</strong><span>80 questions · campagne Qwen 7B</span></a>
-      <a href="/graph-lab#compare"><strong>G0 à G5</strong><span>Investigations de construction et de topologie</span></a>
-      <a href="/v2"><strong>ET25 et V2</strong><span>Protocole propre et observations archivées</span></a>
-    </div>
   </section>
 
   <section id="demonstration" class="ov-section d3 ov-demo" aria-labelledby="ov-demo-title">
@@ -210,25 +319,99 @@
 
   <section id="perspectives" class="ov-section" aria-labelledby="ov-end-title">
     <header><h2 id="ov-end-title">Conclusion</h2></header>
-    <div class="ov-three">
-      <article class="ov-panel"><h3>Résultats établis</h3><ul>
-        <li>Classification automatique et routage adaptatif.</li>
-        <li>Construction et analyse de six réseaux documentaires, récupération par PPR.</li>
-        <li>Comparaisons appariées, contexte protégé et budget adaptatif.</li>
-        <li>Studio interactif et traces reproductibles.</li>
-      </ul></article>
-      <article class="ov-panel"><h3>Portée des observations</h3><ul>
-        <li>Relations syntaxiques candidates, identité des entités limitée au document.</li>
-        <li>Détection informationnelle fondée sur des indices textuels.</li>
-        <li>Gains lexicaux modestes et supériorité générale indéterminée.</li>
-        <li>Un cas de génération apparié et un coût CPU de plusieurs minutes par réponse.</li>
-      </ul></article>
-      <article class="ov-panel"><h3>Perspectives</h3><ul>
-        <li>Évaluer les preuves et les réponses par annotation indépendante.</li>
-        <li>Tester l’alignement interdocuments et la qualité des relations.</li>
-        <li>Élargir la génération appariée sur une infrastructure adaptée.</li>
-      </ul></article>
-    </div>
+
+    <section class="ov-end-block" aria-labelledby="ov-end-contributions">
+      <h3 id="ov-end-contributions">Bilan des contributions</h3>
+      <dl class="ov-end-contributions">
+        <div><dt>Intelligence artificielle</dt><dd>Classer la question et détecter les risques dans les premiers passages récupérés.</dd></div>
+        <div><dt>Réseaux complexes</dt><dd>Construire six graphes documentaires, comparer leur topologie et étudier la propagation par PageRank personnalisé (PPR).</dd></div>
+        <div><dt>Architecture RAG</dt><dd>Choisir entre recherche vectorielle, reclassement et graphe. Protéger le contexte et respecter le budget de tokens.</dd></div>
+        <div><dt>Recherche expérimentale</dt><dd>Comparer les méthodes sur les mêmes questions et isoler les effets du graphe et de l’intégration.</dd></div>
+        <div><dt>Ingénierie logicielle</dt><dd>Rendre les expériences consultables et rejouables, avec des traces de décision et de provenance.</dd></div>
+      </dl>
+    </section>
+
+    <section class="ov-end-block" aria-labelledby="ov-end-findings">
+      <h3 id="ov-end-findings">Principaux enseignements scientifiques</h3>
+      <p class="ov-note">Récupération D3 sur Medical et Novel. L’écart d’arêtes décrit la topologie des deux corpus.</p>
+      <div class="ov-end-findings">
+        <article class="ov-end-card ov-end-wide">
+          <h4>D3 G1 face à Vector RAG</h4>
+          <dl class="ov-end-pair">
+            <div><dt>Tokens d’entrée</dt><dd data-d3-stat="tokens">…</dd></div>
+            <div><dt>Recouvrement lexical</dt><dd data-d3-stat="overlap">…</dd></div>
+          </dl>
+          <p>Le prompt est plus court en moyenne. L’économie de tokens s’accompagne d’un léger recul du recouvrement lexical.</p>
+        </article>
+        <article class="ov-end-card ov-end-graph">
+          <h4>Arêtes simples de G5 par rapport à G1</h4>
+          <p class="ov-end-value" data-d3-stat="edges">…</p>
+          <p>G5 ajoute des liens. Les contextes protégés observés sur les routes GraphRAG restent identiques.</p>
+        </article>
+        <article class="ov-end-card">
+          <h4>Recouvrement lexical D3 − D2</h4>
+          <p class="ov-end-value" data-d3-stat="overlap-d2">…</p>
+          <p>Le gain moyen sur les mêmes questions est faible. La qualité des réponses reste à évaluer.</p>
+        </article>
+        <article class="ov-end-card">
+          <h4>Contextes dont les passages changent</h4>
+          <p class="ov-end-value" data-d3-stat="changed-total">…</p>
+          <p>À routage fixé, la protection change les passages effectivement transmis au modèle.</p>
+        </article>
+        <article class="ov-end-card">
+          <h4>Questions où D2 et D3 choisissent la même route</h4>
+          <p class="ov-end-value" data-d3-stat="routes">…</p>
+          <p>Dans ce lot, les signaux supplémentaires de D3 n’ont pas modifié le choix de stratégie.</p>
+        </article>
+      </div>
+      <p class="ov-end-links"><a href="#resultats">Examiner les résultats expérimentaux</a> · <a href="#reseaux">Comparer G1 et G5</a></p>
+    </section>
+
+    <section class="ov-end-block ov-panel ov-accent ov-end-answer" aria-labelledby="ov-end-answer">
+      <h3 id="ov-end-answer">Réponse à la problématique</h3>
+      <p>Les observations suggèrent de mobiliser le graphe quand il peut relier des preuves dispersées, puis de vérifier ses compléments avant de les intégrer.</p>
+      <ol class="ov-end-process" aria-label="Mobilisation conditionnelle du graphe">
+        <li>Repérer une lacune</li><li>Explorer le graphe si utile</li><li>Vérifier provenance et pertinence</li><li>Intégrer dans le budget</li>
+      </ol>
+      <p>La taille du graphe ne suffit pas à expliquer son utilité. Celle-ci dépend aussi de la pertinence des liens, de la propagation et de l’intégration des passages. Cette hypothèse reste à éprouver sur des jeux indépendants. La supériorité générale de D3 reste à établir.</p>
+    </section>
+
+    <section class="ov-end-block" aria-labelledby="ov-end-limits">
+      <h3 id="ov-end-limits">Limites et perspectives</h3>
+      <div class="ov-table ov-end-table">
+        <table aria-labelledby="ov-end-limits">
+          <thead><tr><th scope="col">Limite actuelle</th><th scope="col">Perspective de recherche</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Relations syntaxiques candidates</th><td>Valider le sens des relations à partir des passages sources.</td></tr>
+            <tr><th scope="row">Entités limitées au document</th><td>Aligner les mentions qui désignent la même entité dans plusieurs documents.</td></tr>
+            <tr><th scope="row">Seuils de routage heuristiques</th><td>Apprendre le routage en tenant compte de la qualité et du coût de chaque stratégie.</td></tr>
+            <tr><th scope="row">Métriques principalement lexicales</th><td>Évaluer la fidélité sémantique des réponses et faire annoter les preuves par des évaluateurs indépendants.</td></tr>
+            <tr><th scope="row">Cohorte historique</th><td>Tester la généralisation sur de nouveaux jeux indépendants.</td></tr>
+            <tr><th scope="row">Génération sur CPU limitée à un cas apparié</th><td>Élargir la campagne de génération sur GPU avec un protocole commun aux configurations.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="ov-end-block" aria-labelledby="ov-end-vision">
+      <h3 id="ov-end-vision">Vision future</h3>
+      <figure class="ov-end-roadmap" aria-label="Évolution possible de D3">
+        <div class="ov-end-current">
+          <h4>D3 réalisé et évalué</h4>
+          <ul><li>Graphes à relations candidates et propagation par PPR.</li><li>Routage à règles et budgets adaptatifs.</li><li>Intégration protégée des compléments.</li></ul>
+          <a href="#architecture">Revoir l’architecture D3</a>
+        </div>
+        <span class="ov-end-arrow" aria-hidden="true">→</span>
+        <div class="ov-end-future">
+          <h4>Système RAG adaptatif à évaluer</h4>
+          <ul>
+            <li><strong>Graphe sémantique enrichi</strong><span>Aligner les entités et valider les relations.</span></li>
+            <li><strong>Routage appris</strong><span>Apprendre quand la récupération avancée apporte des preuves utiles.</span></li>
+            <li><strong>Contrôle informationnel</strong><span>Vérifier les preuves, leur provenance et les limites du contexte.</span></li>
+          </ul>
+        </div>
+      </figure>
+    </section>
   </section>
 </main>
 <!-- studio:end -->

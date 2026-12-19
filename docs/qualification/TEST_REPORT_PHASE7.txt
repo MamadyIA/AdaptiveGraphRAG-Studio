@@ -1,0 +1,5 @@
+Phase 7: additive patch, CPU live demonstration.
+pytest tests -q: 59 passed in 32.18s (50 existing, 9 new).
+New tests: synthetic frozen D2 policy parity for vector/rerank/graph, simulated llama token/generation contract, budget/truncation rejection, API/validation, actual archive hashes and inventory.
+Offline Chromium: submission, results, citation link, mobile width; synthetic API fixture only. No network browser test.
+Actual Windows inference, installation of model dependencies and memory peak NOT tested; Qwen model and llama.exe not present in this environment. No archived results modified.

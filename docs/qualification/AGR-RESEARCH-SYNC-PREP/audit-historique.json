@@ -1,0 +1,10 @@
+{
+  "commits": 8,
+  "blobs": 271,
+  "binary_paths": 53,
+  "findings": {
+    "restricted_or_archival_path": [
+      "dashboard_app/demo_data/AdaptiveGraphRAG_Studio_Demo.zip"
+    ]
+  }
+}

@@ -2,7 +2,7 @@
 
 ## Tableau de bord scientifique
 
-Sur un poste où Studio fonctionne déjà, ouvrir `Lancer_Studio.cmd`, choisir le mode **1** et cliquer sur **Démonstration V2** dans la barre latérale. L’adresse est `http://127.0.0.1:8000/v2`. Le mode **2** lance le service historique D2.
+Sur un poste équipé pour le Studio scientifique, ouvrir `Lancer_Studio.cmd`, choisir le mode **1**, puis suivre **Outils avancés → Démonstration V2**. L’adresse est `http://127.0.0.1:8000/v2`. Le mode **2** lance le service historique D2.
 
 Pour un nouveau checkout Windows, utiliser l’archive de ressources originale et la procédure principale du [README](../README.md). Après l’installation de `requirements.txt` et le placement de `data/AdaptiveGraphRAG_Studio_Resources.zip`, on peut démarrer le même service directement depuis la racine du dépôt.
 

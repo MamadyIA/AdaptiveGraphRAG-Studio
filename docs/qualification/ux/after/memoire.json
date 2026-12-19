@@ -1,0 +1,51 @@
+[
+  {
+    "name": "accueil",
+    "serverWorkingSetMiB": 267.4,
+    "serverPrivateMiB": 472.5,
+    "chromiumPrivateMiB": 213,
+    "chromiumProcesses": 6
+  },
+  {
+    "name": "playground",
+    "serverWorkingSetMiB": 267.6,
+    "serverPrivateMiB": 472.6,
+    "chromiumPrivateMiB": 241,
+    "chromiumProcesses": 6
+  },
+  {
+    "name": "graph-lab",
+    "serverWorkingSetMiB": 268.3,
+    "serverPrivateMiB": 472.6,
+    "chromiumPrivateMiB": 256.8,
+    "chromiumProcesses": 6
+  },
+  {
+    "name": "g5",
+    "serverWorkingSetMiB": 269.4,
+    "serverPrivateMiB": 473.4,
+    "chromiumPrivateMiB": 265.2,
+    "chromiumProcesses": 6
+  },
+  {
+    "name": "explorateur",
+    "serverWorkingSetMiB": 269.5,
+    "serverPrivateMiB": 473.4,
+    "chromiumPrivateMiB": 281.4,
+    "chromiumProcesses": 6
+  },
+  {
+    "name": "topologie",
+    "serverWorkingSetMiB": 269.5,
+    "serverPrivateMiB": 473.4,
+    "chromiumPrivateMiB": 295.4,
+    "chromiumProcesses": 6
+  },
+  {
+    "name": "rapport",
+    "serverWorkingSetMiB": 269.5,
+    "serverPrivateMiB": 473.4,
+    "chromiumPrivateMiB": 303.3,
+    "chromiumProcesses": 6
+  }
+]

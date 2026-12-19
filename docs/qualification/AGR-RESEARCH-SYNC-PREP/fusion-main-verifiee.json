@@ -1,0 +1,35 @@
+{
+  "repository": "MamadyIA/AdaptiveGraphRAG-Studio",
+  "branch": "main",
+  "visibility": "public",
+  "commit": "e073b8a42767141c416b9317700aabac4f9c2a81",
+  "tree": "6e2685b2c791a47651ecaa9665adc96100ed0ecf",
+  "parents": [
+    "38e11cecec017521d2b65103cba36b3795e714ce",
+    "47a434ee15381e80387397c68cf697964f9d5453"
+  ],
+  "matching_files": 214,
+  "local_remote_identical": true,
+  "d3_blob": "b58853613a7fa0adf1e05fba1f03d3f76840de4e",
+  "unchanged_snapshot_files": 203,
+  "adapted_snapshot_files": [
+    ".gitignore",
+    "Lancer_Studio.cmd",
+    "README.md",
+    "network_analysis_app/routes.py",
+    "run_dashboard.py"
+  ],
+  "retained_public_only_files": [
+    "dashboard_app/demo_data/AdaptiveGraphRAG_Studio_Demo.zip",
+    "dashboard_app/demo_data/corpus.json",
+    "dashboard_app/demo_retrieval.py",
+    "dashboard_app/public.py",
+    "dashboard_app/web/public_demo.html",
+    "tests/test_public_dashboard.py"
+  ],
+  "tests": {
+    "synthetic_and_public_preview_passed": 232,
+    "network_integration_passed": 4
+  },
+  "chatgpt_github_read": "https://github.com/MamadyIA/AdaptiveGraphRAG-Studio/blob/main/demo_d3/policy.py"
+}

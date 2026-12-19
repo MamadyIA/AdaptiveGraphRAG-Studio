@@ -1,0 +1,5 @@
+Phase 6, test data only; no actual human evaluation collected.
+Full Python regression suite: 50 passed in 25.05s (before final UI wrap and additional archive assertions).
+Phase 6 tests rerun after archive assertions and export sanitization: 6 passed.
+Offline Chromium final: PASS (empty and simulated closed state, refresh, criterion filters, charts, agreement, mobile width; no JS errors). Initial mobile overflow corrected.
+Python and JavaScript syntax verified. Real API requests tested via TestClient; browser fetch simulated. No live Windows server test.

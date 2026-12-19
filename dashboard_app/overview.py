@@ -14,8 +14,9 @@ from graph_lab_app.enriched_web import EnrichedGraph
 from graph_lab_app.protocol import BITS
 from graph_lab_app.routes import DATA, Lab
 from rag_engine.config import BASE, GRAPH_RETRIEVAL_CONFIG
-from studio_ui.d3_flow import diagram
+from studio_ui.d3_flow import architecture_gallery, diagram
 from studio_ui.shell import page_response
+from .network_view import install_network_view
 
 HERE = Path(__file__).resolve().parent
 WEB = HERE / 'web'
@@ -105,12 +106,13 @@ def install_overview(app):
     lab = Lab(DATA)
     enriched = EnrichedGraph(DATA.parent / 'graph_lab_spacy_v1')
     comparison = Comparison(lab, enriched)
+    install_network_view(app, lab, enriched, comparison)
 
     @app.get('/overview', include_in_schema=False)
     def page():
         template = (WEB / 'overview.html').read_text(encoding='utf-8')
         return page_response(template.replace('<!-- overview:hero-flow -->', diagram(compact=True))
-                             .replace('<!-- overview:flow -->', diagram())
+                             .replace('<!-- overview:flow -->', architecture_gallery())
                              .replace('<!-- overview:demo -->', demo_markup()), 'overview')
 
     @app.get('/overview.css', include_in_schema=False)
@@ -120,6 +122,14 @@ def install_overview(app):
     @app.get('/overview.js', include_in_schema=False)
     def javascript():
         return FileResponse(WEB / 'overview.js', media_type='application/javascript')
+
+    @app.get('/overview-network.js', include_in_schema=False)
+    def network_javascript():
+        return FileResponse(WEB / 'overview-network.js', media_type='application/javascript')
+
+    @app.get('/overview-results.js', include_in_schema=False)
+    def results_javascript():
+        return FileResponse(WEB / 'overview-results.js', media_type='application/javascript')
 
     @app.get('/api/overview/method')
     def method(request: Request):

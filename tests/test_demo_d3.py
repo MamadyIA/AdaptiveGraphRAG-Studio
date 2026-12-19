@@ -15,6 +15,17 @@ def classification(label='complex_reasoning'):
     return {'predicted_label': label, 'confidence': .9}
 
 
+def test_d3_public_summary_is_available_from_the_repository():
+    app = FastAPI()
+    routes.install_demo_d3(app)
+    with TestClient(app) as client:
+        response = client.get('/api/d3/results')
+    assert response.status_code == 200
+    summary = response.json()
+    assert len(summary['cases']) == 46
+    assert set(summary['arms']) == set(protocol.PRIMARY + protocol.CONTROLS)
+
+
 def test_d3_routes_unknown_keep_d2_and_dispersion_is_complementary():
     unknown = [{'kind': 'relation', 'reliable': True, 'state': 'unknown', 'passages': []}]
     assert policy.route(classification(), ['flat_ranking'], unknown) == ('graph', [])

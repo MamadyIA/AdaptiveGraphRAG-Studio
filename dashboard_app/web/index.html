@@ -6,6 +6,7 @@
 <link rel="stylesheet" href="/dashboard.css">
 <link rel="stylesheet" href="/playground.css">
 <script type="module" src="/dashboard.js"></script>
+<script src="/studio/d3-flow.js" defer></script>
 <!-- studio:assets -->
 </head>
 <body>
@@ -16,6 +17,7 @@
 <div id="filters" class="filters" hidden><div><label for="domain">Domaine</label><select id="domain"><option value="">Tous les domaines</option><option value="novel">Littéraire (Novel)</option><option value="medical">Médical (Medical)</option></select></div><div><label for="complexity">Complexité</label><select id="complexity"><option value="">Toutes les catégories</option><option value="fact_retrieval">Fact Retrieval</option><option value="complex_reasoning">Complex Reasoning</option><option value="contextual_summarize">Contextual Summarize</option><option value="creative_generation">Creative Generation</option></select></div><span id="scope-note" class="scope-note"></span></div>
 <div id="error" role="alert" hidden></div><div id="loading" role="status" class="loading">Chargement des résultats vérifiés…</div>
 <div id="content" aria-live="polite"></div>
+<template id="dashboard-d2-flow"><!-- dashboard:d2-flow --></template>
 <footer>AdaptiveGraphRAG · Recherche Master 2 IA · Données expérimentales figées · Aucune génération en direct</footer>
 </main>
 <!-- studio:end -->

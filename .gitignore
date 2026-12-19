@@ -1,9 +1,3 @@
-.venv/
-__pycache__/
-.pytest_cache/
-*.pyc
-.env
-
 # Python environments
 .venv/
 .venv_live/
@@ -90,7 +84,7 @@ retrieval_private.json
 relations_annotees.csv
 /qualification_local/
 
-# Allow only the selected D3 aggregate exports.
+# Only these redacted D3 results belong in Git.
 !/docs/qualification/AGR-D3-FINAL/results/
 /docs/qualification/AGR-D3-FINAL/results/*
 !/docs/qualification/AGR-D3-FINAL/results/checks.json

@@ -1,0 +1,239 @@
+{
+  "browser": "Chrome/158.0.8127.108",
+  "layouts": [
+    {
+      "section": "vue",
+      "width": 1366,
+      "height": 768,
+      "documentWidth": 1351,
+      "clientWidth": 1351,
+      "headingWidth": 585.109375
+    },
+    {
+      "section": "article",
+      "width": 1366,
+      "height": 768,
+      "documentWidth": 1351,
+      "clientWidth": 1351,
+      "headingWidth": 1054.1875
+    },
+    {
+      "section": "architecture",
+      "width": 1366,
+      "height": 768,
+      "documentWidth": 1351,
+      "clientWidth": 1351,
+      "headingWidth": 1054.1875
+    },
+    {
+      "section": "reseaux",
+      "width": 1366,
+      "height": 768,
+      "documentWidth": 1351,
+      "clientWidth": 1351,
+      "headingWidth": 1054.1875
+    },
+    {
+      "section": "resultats",
+      "width": 1366,
+      "height": 768,
+      "documentWidth": 1351,
+      "clientWidth": 1351,
+      "headingWidth": 1054.1875
+    },
+    {
+      "section": "demonstration",
+      "width": 1366,
+      "height": 768,
+      "documentWidth": 1351,
+      "clientWidth": 1351,
+      "headingWidth": 1054.1875
+    },
+    {
+      "section": "perspectives",
+      "width": 1366,
+      "height": 768,
+      "documentWidth": 1366,
+      "clientWidth": 1366,
+      "headingWidth": 1069.1875
+    },
+    {
+      "section": "vue",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "clientWidth": 1920,
+      "headingWidth": 827.1875
+    },
+    {
+      "section": "article",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "clientWidth": 1920,
+      "headingWidth": 1468
+    },
+    {
+      "section": "architecture",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1905,
+      "clientWidth": 1905,
+      "headingWidth": 1468
+    },
+    {
+      "section": "reseaux",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1905,
+      "clientWidth": 1905,
+      "headingWidth": 1468
+    },
+    {
+      "section": "resultats",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1905,
+      "clientWidth": 1905,
+      "headingWidth": 1468
+    },
+    {
+      "section": "demonstration",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1905,
+      "clientWidth": 1905,
+      "headingWidth": 1468
+    },
+    {
+      "section": "perspectives",
+      "width": 1920,
+      "height": 1080,
+      "documentWidth": 1920,
+      "clientWidth": 1920,
+      "headingWidth": 1468
+    }
+  ],
+  "sections": [
+    "vue",
+    "article",
+    "architecture",
+    "reseaux",
+    "resultats",
+    "demonstration",
+    "perspectives"
+  ],
+  "labels": [
+    "Vue d’ensemble",
+    "Article de référence",
+    "Notre architecture D3",
+    "Réseaux complexes",
+    "Résultats expérimentaux",
+    "Démonstration interactive",
+    "Conclusion"
+  ],
+  "demos": [
+    [
+      "c74dc2cb1d320ca1",
+      "Vector RAG",
+      0
+    ],
+    [
+      "57493cae08c89c00",
+      "Reranking",
+      0
+    ],
+    [
+      "6ec3c54e37e5f2a7",
+      "GraphRAG",
+      1
+    ],
+    [
+      "4f7c7661137e208f",
+      "GraphRAG",
+      0
+    ]
+  ],
+  "fullscreen": true,
+  "noWorkerForArchive": true,
+  "liveSmoke": false,
+  "javascriptExceptions": [],
+  "apiRequests": [
+    {
+      "url": "/api/overview/method",
+      "status": 200
+    },
+    {
+      "url": "/api/d3/results",
+      "status": 200
+    },
+    {
+      "url": "/api/network-analysis",
+      "status": 200
+    },
+    {
+      "url": "/api/d3/cases",
+      "status": 200
+    },
+    {
+      "url": "/api/d3/observations",
+      "status": 200
+    },
+    {
+      "url": "/api/d3/archive/6ec3c54e37e5f2a7",
+      "status": 200
+    },
+    {
+      "url": "/api/overview/graphs",
+      "status": 200
+    },
+    {
+      "url": "/api/overview/neighbors",
+      "status": 200
+    },
+    {
+      "url": "/api/overview/neighbors",
+      "status": 200
+    },
+    {
+      "url": "/api/overview/neighbors",
+      "status": 200
+    },
+    {
+      "url": "/api/overview/neighbors",
+      "status": 200
+    },
+    {
+      "url": "/api/overview/neighbors",
+      "status": 200
+    },
+    {
+      "url": "/api/overview/neighbors",
+      "status": 200
+    },
+    {
+      "url": "/api/d3/archive/6ec3c54e37e5f2a7",
+      "status": 200
+    },
+    {
+      "url": "/api/d3/archive/c74dc2cb1d320ca1",
+      "status": 200
+    },
+    {
+      "url": "/api/d3/archive/57493cae08c89c00",
+      "status": 200
+    },
+    {
+      "url": "/api/d3/archive/6ec3c54e37e5f2a7",
+      "status": 200
+    },
+    {
+      "url": "/api/d3/archive/4f7c7661137e208f",
+      "status": 200
+    },
+    {
+      "url": "/api/d3/archive/6ec3c54e37e5f2a7",
+      "status": 200
+    }
+  ]
+}

@@ -13,6 +13,7 @@ from scientific_report_app.routes import install_scientific_report
 from graph_lab_app.routes import install_graph_lab
 from demo_v2.routes import install_demo_v2
 from demo_d3.routes import install_demo_d3
+from studio_ui.d3_flow import d2_diagram
 from studio_ui.shell import install_assets, page_response
 from studio_ui.system import catalog_summary, install_system
 
@@ -37,7 +38,9 @@ def create_app(bundle_path=None, *, store=None, testing=False):
     @app.get('/',include_in_schema=False)
     def index(vue: str = 'overview'):
         views = {'overview', 'performance', 'routing', 'statistics', 'classification', 'semantic', 'method'}
-        return page_response(WEB / 'index.html', vue if vue in views else 'overview')
+        template = (WEB / 'index.html').read_text(encoding='utf-8')
+        return page_response(template.replace('<!-- dashboard:d2-flow -->', d2_diagram()),
+                             vue if vue in views else 'overview')
 
     @app.get('/dashboard.js',include_in_schema=False)
     def script():

@@ -1,19 +1,44 @@
 'use strict';
 
-for (const diagram of document.querySelectorAll('[data-d3-diagram]')) {
-  const buttons = [...diagram.querySelectorAll('[data-step]')];
-  const detail = diagram.querySelector('[data-flow-caption]');
-  for (const button of buttons) button.addEventListener('click', () => {
-    for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-    detail.textContent = button.dataset.description;
-  });
-  document.addEventListener('d3:trace', ({detail: trace}) => {
-    for (const button of buttons) {
-      const active = button.dataset.step === trace.route || (trace.route === 'graph' && button.dataset.step === 'protection');
-      button.classList.toggle('trace-active', active);
-      if (active) button.setAttribute('data-trace-active', '');
-      else button.removeAttribute('data-trace-active');
+document.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-flow] [data-step]');
+  if (!button) return;
+  const diagram = button.closest('[data-flow]');
+  for (const item of diagram.querySelectorAll('[data-step]')) {
+    item.setAttribute('aria-pressed', String(item === button));
+  }
+  diagram.querySelector('[data-flow-caption]').textContent = button.dataset.description;
+});
+
+for (const gallery of document.querySelectorAll('[data-architecture-gallery]')) {
+  const choice = gallery.querySelector('select');
+  const update = () => {
+    for (const panel of gallery.querySelectorAll('[data-architecture]')) {
+      panel.hidden = panel.dataset.architecture !== choice.value;
     }
-    detail.textContent = `Branche observée · ${trace.name} (${trace.origin === 'archive' ? 'archive' : 'exécution réelle'})`;
+  };
+  choice.addEventListener('change', update);
+  update();
+}
+
+for (const diagram of document.querySelectorAll('[data-d3-diagram]')) {
+  const status = diagram.querySelector('[data-flow-trace]');
+  const steps = diagram.querySelectorAll('[data-step]');
+  document.addEventListener('d3:trace', ({detail: trace}) => {
+    if (trace) diagram.dataset.observedRoute = trace.route;
+    else delete diagram.dataset.observedRoute;
+
+    for (const button of steps) {
+      const branch = button.closest('[data-lane]');
+      const active = Boolean(trace && (branch
+        ? branch.dataset.lane === trace.route
+        : button.dataset.step !== 'generation' || trace.generated));
+      button.toggleAttribute('data-trace-active', active);
+    }
+
+    status.hidden = !trace;
+    status.textContent = trace
+      ? `Parcours observé · ${trace.name} · ${trace.origin === 'archive' ? 'rejeu de l’archive' : 'exécution réelle'}`
+      : '';
   });
 }

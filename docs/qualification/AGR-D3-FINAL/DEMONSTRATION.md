@@ -1,9 +1,9 @@
 # Démonstration AGR-D3-FINAL
 
-Depuis la racine du Studio, lancer le mode 1 avec `Lancer_Studio.cmd`, puis ouvrir **Expérimentations RAG → Démonstration D3**, à l’adresse [locale](http://127.0.0.1:8000/d3). La page affiche le tableau de la campagne de récupération et permet une exécution CPU par question. Le code lit en local l’archive originale, les modèles de recherche vérifiés et le graphe demandé.
+Depuis la racine du Studio équipé des [ressources scientifiques](../../../README.md#accéder-au-studio-scientifique), lancer le mode 1 avec `Lancer_Studio.cmd`. Ouvrir **Démonstration** dans [le parcours du Studio](http://127.0.0.1:8000/overview#demonstration) ou [la page D3 autonome](http://127.0.0.1:8000/d3). La page affiche la campagne de récupération et permet une exécution CPU par question.
 
 1. Choisir le cas historique `6ec3c54e37e5f2a7` pour observer GraphRAG avec un complément accepté, ou `4f7c7661137e208f` pour examiner une synthèse sans admission. On peut aussi saisir une question en anglais et choisir son corpus. Laisser G1 et la génération décochée pour la première exécution.
-2. Lire la catégorie et sa confiance, puis les six signaux D2 et les observations D3. Comparer la route D2 à la stratégie retenue. Les cibles indiquent leur état dans les passages rendus, avant et après intervention.
+2. Suivre la branche surlignée dans le schéma. Lire la catégorie, les signaux D2 et les observations D3, puis comparer la route D2 à la stratégie retenue. Les cibles indiquent leur état dans les passages rendus, avant et après intervention.
 3. Sur un cas GraphRAG, ouvrir un chemin du sous-graphe et repérer le passage et ses offsets. Lire les motifs d’admission et de rejet. Rejouer la même question avec G5 pour observer l’autre variante dans les mêmes conditions de routage.
 4. Déplier les passages vectoriels et le contexte assemblé. Les passages prioritaires conservent leur texte et leur identifiant de citation. La jauge indique les tokens du prompt complet et le plafond par catégorie.
 5. Cocher **Générer une réponse locale** pour déclencher un seul appel Qwen2.5-1.5B GGUF, limité à 128 tokens. Le port 8080 doit être libre. Compter plusieurs minutes par réponse sur le poste CPU utilisé pour la campagne.

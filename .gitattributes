@@ -2,5 +2,9 @@
 network_analysis_app/resultats/** -text
 network_analysis_app/resultats/*.csv whitespace=blank-at-eol,blank-at-eof,space-before-tab,cr-at-eol
 
-# Reproduce the audited export bytes.
-* -text
+# Preserve the bytes used by the scientific and public demo integrity checks.
+demo_v2/archive/** -text
+docs/qualification/AGR-D3-FINAL/FROZEN_PARAMETERS.json -text
+docs/qualification/AGR-D3-FINAL/results/** -text
+research_sources/v2/*.py -text
+dashboard_app/demo_data/** -text

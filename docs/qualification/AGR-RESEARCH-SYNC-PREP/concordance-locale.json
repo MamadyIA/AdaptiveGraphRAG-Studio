@@ -1,0 +1,16 @@
+{
+  "local_head": "fbbff6568cd2ce0930431f139d0f5e8ddec32261",
+  "public_main_verified": "38e11cecec017521d2b65103cba36b3795e714ce",
+  "snapshot_files": 208,
+  "snapshot_bytes": 2178125,
+  "counts": {
+    "different": 32,
+    "identique": 84,
+    "python_compile": 111,
+    "absent_de_l_instantane": 20,
+    "ajoute": 92,
+    "javascript_check": 17
+  },
+  "copied_files": 203,
+  "manifest_sha256": "76bf33d1f90298adb723c2edebaa2f2340ea2d564633c61e232d1f5e89db5033"
+}

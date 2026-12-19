@@ -18,12 +18,12 @@ class Destination:
 
 
 PRIMARY_NAV = (
-    Destination("overview", "Vue d’ensemble", "/overview", "▦"),
-    Destination("article", "Article de référence", "/overview#article", "▤"),
-    Destination("architecture", "Notre architecture D3", "/overview#architecture", "⇄"),
-    Destination("networks", "Réseaux complexes", "/overview#reseaux", "⊛"),
-    Destination("results", "Résultats expérimentaux", "/overview#resultats", "▥"),
-    Destination("demonstration", "Démonstration interactive", "/overview#demonstration", "▷"),
+    Destination("overview", "Accueil", "/overview", "▦"),
+    Destination("article", "Article", "/overview#article", "▤"),
+    Destination("architecture", "Architectures", "/overview#architecture", "⇄"),
+    Destination("networks", "Réseaux", "/overview#reseaux", "⊛"),
+    Destination("results", "Résultats", "/overview#resultats", "▥"),
+    Destination("demonstration", "Démonstration", "/overview#demonstration", "▷"),
     Destination("conclusion", "Conclusion", "/overview#perspectives", "✓"),
 )
 

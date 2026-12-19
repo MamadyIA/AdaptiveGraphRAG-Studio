@@ -1,0 +1,9 @@
+PHASE 5 - validation locale Linux
+............................................                             [100%]
+44 passed in 22.49s
+
+PASS: offline Chromium, graph nodes/edges, selection, exact highlighted evidence, passage link, edge filters, search, zoom/reset, entity limit, architecture/domain, mobile width, no JS errors.
+
+PASS: offline Chromium rendering, 64 questions, filters, pagination, empty result, reference, exact answer text, citation navigation, comparison selector, passages, mobile width, no JS errors.
+
+Chromium: transport fetch simule. Connexion Windows a verifier.

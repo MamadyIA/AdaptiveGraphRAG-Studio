@@ -1,0 +1,8 @@
+Phase 3 — verification under Linux with original resource bundle
+Command: python -m pytest tests/test_dashboard.py tests/test_replay.py tests/test_evaluation.py -q
+Result: 36 passed in 9.70s
+15 valid domain/category scopes verified, aggregate metrics checked against archived rows, global bootstrap reproduced, reserved questions excluded, evaluator endpoints isolated.
+JavaScript: node --check dashboard_app/web/dashboard.js passed (including final changes).
+Browser: Playwright Chromium launch succeeded, navigation to loopback was blocked by environment policy ERR_BLOCKED_BY_ADMINISTRATOR. No visual or end-to-end browser verification claimed.
+Windows: not tested here.
+No original project file or resource bundle modified. No database included.

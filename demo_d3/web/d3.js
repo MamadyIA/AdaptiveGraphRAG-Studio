@@ -122,7 +122,9 @@ function show(result) {
     'Redondance initiale': percent.format(signals.redundancy_rate),
   };
   byId('selected').textContent = result.question;
-  byId('translation').textContent = result.translation ?? (origin === 'archive' ? `Traduction française · ${unavailable}` : '');
+  const translation = byId('translation');
+  translation.textContent = result.translation ?? '';
+  translation.hidden = !result.translation;
   byId('result-title').textContent = origin === 'archive' ? 'Observation archivée D3' : 'Résultat de l’exécution réelle';
   byId('decision').replaceChildren(...Object.entries(fields).flatMap(([key, value]) => [node('dt', key), node('dd', value)]));
   const states = {covered: 'couverte', uncovered: 'absente', unknown: 'indéterminée'};
@@ -155,18 +157,26 @@ function show(result) {
   byId('answer').hidden = !result.answer;
   byId('answer-text').textContent = result.answer || '';
   byId('result').hidden = false;
-  document.dispatchEvent(new CustomEvent('d3:trace', {detail: {route: result.route, name: routeNames[result.route], origin}}));
+  document.dispatchEvent(new CustomEvent('d3:trace', {detail: {
+    route: result.route, name: routeNames[result.route], origin,
+    generated: origin !== 'archive' && result.model_calls?.llm === 1,
+  }}));
 }
 
 let currentMode = 'archive';
 let requestId = 0;
+
+function clearResult() {
+  byId('result').hidden = true;
+  document.dispatchEvent(new CustomEvent('d3:trace'));
+}
 
 async function replay() {
   const id = ++requestId;
   const key = byId('archive-case').value;
   const graph = byId('archive-graph').value;
   byId('status').textContent = 'Lecture de l’archive…';
-  byId('result').hidden = true;
+  clearResult();
   try {
     const result = await fetchJSON(`/api/d3/archive/${encodeURIComponent(key)}?graph=${graph}`);
     if (id !== requestId) return;
@@ -184,7 +194,7 @@ function setMode(mode) {
   byId('form').hidden = mode !== 'live';
   byId('mode-archive').setAttribute('aria-pressed', String(mode === 'archive'));
   byId('mode-live').setAttribute('aria-pressed', String(mode === 'live'));
-  byId('result').hidden = true;
+  clearResult();
   byId('status').textContent = '';
   if (mode === 'archive') replay();
 }
@@ -216,7 +226,7 @@ byId('form').addEventListener('submit', async (event) => {
   const key = byId('case').value;
   if (key) selection.case = key;
   else Object.assign(selection, {question: byId('question').value, domain: byId('domain').value});
-  byId('result').hidden = true;
+  clearResult();
   byId('run').disabled = true;
   byId('status').textContent = 'Exécution CPU en cours…';
   const id = ++requestId;

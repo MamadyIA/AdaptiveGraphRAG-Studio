@@ -1,6 +1,8 @@
 """Aggregate verified frozen observations. Never expose raw blind identities."""
 from collections import Counter
 from itertools import groupby
+from math import isfinite
+from statistics import median
 import numpy as np
 from rag_engine.config import SYSTEMS, LABELS, D2_BASE
 
@@ -76,8 +78,12 @@ def build_scope(store, domain=None, label=None, *, interval_metrics=CI_METRICS, 
         sub = {s:[r for r in rows[s] if r['label']==cat] for s in SYSTEMS}
         if sub[SYSTEMS[0]]:
             by_label.extend({'label':cat,**r} for r in summarize(sub))
+    jobs = {row['job_id']: row.get('generation_time_s_unique_job') for values in rows.values() for row in values}
+    times = [value for value in jobs.values() if isinstance(value, (int, float)) and isfinite(value)]
     return {'scope':_scope_summary(questions, rows, domain, label),
             'systems':summary,'routing':routing,'by_label':by_label,'paired':paired,
+            'generation_jobs': {'n': len(jobs), 'latency_n': len(times),
+                                'latency_median_s': median(times) if times else None},
             'bootstrap':{'resamples':BOOTSTRAPS,'seed':BOOT_SEED,'stratification':'domain,label','unit':'paired question','confidence':.95,'method':'percentile','strata':len(strata)}}
 
 def cached_scope(store, cache, domain=None, label=None, *, report=False):

@@ -1,0 +1,36 @@
+{
+  "bundle_sha256": "fbb022ba2ad8e5287e5f2da879415bb929ea0051c06ae48502d7328b1a40793a",
+  "protocol_sha256": "995000470e1ecd9e8803d4dbd21f7d051f55512f2b986e81b131c5da3849d976",
+  "generation_campaign": "39bd153b0fc72999d82147f211962c729fdf3e6762def1302ca2ad87470ebb31",
+  "archives_verified": 3,
+  "semantic_files_verified": 101,
+  "questions": 80,
+  "contexts": 480,
+  "generations": 480,
+  "unique_generations": 343,
+  "blind_cases": 66,
+  "reserved_questions": 16,
+  "replay_questions": 64,
+  "graph": {
+    "chunks": 4319,
+    "entities": 104080,
+    "nodes": 108399,
+    "mentions": 274354,
+    "syntactic_relations": 7939,
+    "edges": 282293,
+    "shards": 17,
+    "domain_chunks": {
+      "medical": 721,
+      "novel": 3598
+    }
+  },
+  "graph_offsets_verified_chunks": 724,
+  "full_graph_rebuilt": true,
+  "live_model_loaded": false,
+  "human_evaluation_collection": false,
+  "full_graph": {
+    "nodes": 108399,
+    "edges": 282293,
+    "weak_components": 21
+  }
+}

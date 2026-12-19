@@ -1,0 +1,13 @@
+{
+  "branch": "main",
+  "sha": "47a434ee15381e80387397c68cf697964f9d5453",
+  "tree": "0d8c4c09e5fd868b297530b3326462381178ff68",
+  "files": 208,
+  "manifest_sha256": "76bf33d1f90298adb723c2edebaa2f2340ea2d564633c61e232d1f5e89db5033",
+  "repository": "MamadyIA/AdaptiveGraphRAG-Studio-Research",
+  "url": "https://github.com/MamadyIA/AdaptiveGraphRAG-Studio-Research",
+  "visibility": "private",
+  "verified_remote_blobs": 208,
+  "public_main_sha": "38e11cecec017521d2b65103cba36b3795e714ce",
+  "root_commit": true
+}

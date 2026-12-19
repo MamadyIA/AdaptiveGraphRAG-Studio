@@ -1,0 +1,10 @@
+AdaptiveGraphRAG Studio - phase 8
+
+Executed on Linux, Python 3.11/3.12-compatible code (see runtime version below).
+1. New tests/test_launcher.py: 10 passed (3.82 s). Explicit DB/environment isolation, occupied port detection and refusal, missing prerequisites, real export path restrictions, release guard, single-instance lock, pipe-driven graceful shutdown, startup failure detection and missing model check.
+2. Four real loopback HTTP smoke checks: dashboard, eval_test, admin, live; all started and shut down normally with exit code 0. Ports 8000-8003 were released. Dashboard, playground and graph explorer returned 200; health reported 64 available and 16 reserved questions. Test evaluator root returned 200, unauthenticated session 401, scientific question endpoint 404; only a test database was created in the temporary project copy. Private admin root and report returned 401 without credentials; no real database was created. Live root/status/ready responded; busy was false. No real model inference was attempted. Smoke invoked the same internal child runner directly, bypassing parent preflight (environment port 8080 was occupied; Windows GGUF/model files absent).
+3. Full previous-phase suite: initial invocation lacked STUDIO_RESOURCES (26 passed, 33 fixture errors); corrected invocation with exact original ZIP advanced through 50 successful test indicators before 120 s tool timeout. Full cumulative pass NOT certified in this run.
+4. Not tested: Windows .cmd/double click, Windows-specific process flags/taskkill/lock, actual browser auto-open, real participant collection, full live inference or RAM usage on user's PC.
+
+No original source, research result, or participant database is included or replaced by the patch. No real annotations generated. Test database exists only in the temporary test project.
+Python 3.13.5

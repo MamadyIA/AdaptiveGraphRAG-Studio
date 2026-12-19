@@ -1,0 +1,7 @@
+................                                                         [100%]
+16 passed in 7.47s
+
+JavaScript syntax (node --check): PASS
+Browser smoke: BLOCKED (net::ERR_BLOCKED_BY_ADMINISTRATOR at loopback); no visual verification.
+Windows: not tested in construction environment.
+Test data only; no real human annotations.

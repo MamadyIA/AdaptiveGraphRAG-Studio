@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "synthetic_only": true,
+  "architectures": [
+    "vector",
+    "rerank",
+    "graph",
+    "complexity_only",
+    "adaptive_d1",
+    "adaptive_d2",
+    "budget_only",
+    "router_only"
+  ],
+  "checks": [
+    "SVO et provenance",
+    "cloisonnement des domaines",
+    "PPR avec nœud isolé",
+    "fusion et déduplication",
+    "citations groupées et ROUGE-L",
+    "huit pipelines, budgets, coûts et contrôles E1/E2",
+    "escalade D1 forcée"
+  ]
+}
