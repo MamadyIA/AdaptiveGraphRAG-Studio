@@ -1,154 +1,190 @@
 # AdaptiveGraphRAG Studio
 
-**Version cible : 1.0.0 — Projet du module Réseaux complexes, Master 2 Intelligence artificielle.**
+**Une application web locale pour comprendre la recherche documentaire avec ou sans graphes.**
 
-Conception et évaluation d'un système RAG adaptatif fondé sur la complexité des requêtes et les graphes documentaires. L'objectif est d'étudier quand une récupération vectorielle, un reclassement ou une propagation sur graphe sont utiles, tout en maîtrisant le budget contextuel.
+Un système RAG recherche des passages dans des documents pour aider un modèle de langage à répondre. AdaptiveGraphRAG étudie comment choisir entre recherche vectorielle, reclassement des passages et exploration de graphe, tout en limitant le nombre de tokens utilisés.
 
-Article de référence : Xiang et al., *When to Use Graphs in RAG: A Comprehensive Analysis for Graph Retrieval-Augmented Generation*, ICLR 2026. [GraphRAG-Bench](https://github.com/GraphRAG-Bench/GraphRAG-Benchmark).
+Ce projet du module **Réseaux complexes, Master 2 Intelligence artificielle** propose une démo accessible après un clone et un espace scientifique pour consulter les expériences avec leurs ressources locales.
 
-## Démarrer après un clone
+## Démarrer simplement
 
-**Pour découvrir le Studio**, installer Python 3.11 ou ultérieur et ouvrir `Lancer_Studio.cmd` sous Windows. Le lanceur prépare l’environnement Python au besoin. En l’absence de l’archive de recherche, il ouvre la démonstration publique sur [127.0.0.1:8000](http://127.0.0.1:8000/). Elle compare la recherche lexicale et la propagation PageRank sur un [corpus fictif](dashboard_app/demo_data/corpus.json) et permet de consulter la [topologie versionnée](http://127.0.0.1:8000/network-analysis).
+### Prérequis
 
-Sous Linux ou macOS, exécuter depuis la racine du clone.
+- **Python 3.11 ou plus**, avec `pip` et `venv`. Le projet a été vérifié avec Python 3.12.
+- **Git** pour cloner le dépôt. Vous pouvez aussi utiliser **Code → Download ZIP** sur GitHub, puis extraire le dossier.
+- Un navigateur et une connexion Internet pour installer les dépendances au premier lancement.
+
+La démo utilise un **petit corpus fictif inclus dans le dépôt**. Elle fonctionne sur CPU, sans GPU, sans clé API et sans téléchargement de modèle de langage.
+
+### Windows — le plus simple
+
+Lors de l’installation de Python, cochez **Add python.exe to PATH**, puis ouvrez un nouveau terminal. Vérifiez que `python --version` affiche une version 3.11 ou supérieure.
+
+Dans PowerShell :
+
+```powershell
+git clone https://github.com/MamadyIA/AdaptiveGraphRAG-Studio.git
+cd AdaptiveGraphRAG-Studio
+.\Lancer_Studio.cmd
+```
+
+Vous pouvez aussi ouvrir le dossier téléchargé et **double-cliquer sur `Lancer_Studio.cmd`**.
+
+Le lanceur crée l’environnement `.venv`, installe les dépendances et démarre la démo si les ressources scientifiques ne sont pas présentes. L’installation initiale peut prendre quelques minutes.
+
+Attendez le message `Uvicorn running on http://127.0.0.1:8000`, puis ouvrez **[http://127.0.0.1:8000](http://127.0.0.1:8000/)** dans votre navigateur.
+
+**Gardez le terminal ouvert.** Pour arrêter le serveur, appuyez sur **Ctrl+C** dans ce terminal ; confirmez l’arrêt si Windows le demande. Pour relancer la démo, ouvrez de nouveau `Lancer_Studio.cmd`.
+
+### Linux ou macOS
+
+Dans un terminal :
 
 ```sh
+git clone https://github.com/MamadyIA/AdaptiveGraphRAG-Studio.git
+cd AdaptiveGraphRAG-Studio
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 .venv/bin/python run_dashboard.py --public
 ```
 
-Sous Windows, on peut aussi lancer explicitement la démonstration avec `& .\.venv\Scripts\python.exe run_dashboard.py --public` après installation. Arrêter le serveur avec Ctrl+C.
+Attendez le démarrage du serveur, puis ouvrez **[http://127.0.0.1:8000](http://127.0.0.1:8000/)**. Gardez le terminal ouvert et utilisez **Ctrl+C** pour arrêter le serveur.
 
-### Accéder au Studio scientifique
+Aux lancements suivants, depuis le dossier du projet :
 
-Les personnes disposant des ressources qualifiées copient l’archive originale dans `data/AdaptiveGraphRAG_Studio_Resources.zip` **sans l’extraire**. Vérifier l’archive après installation des dépendances, puis lancer le mode 1.
+```sh
+.venv/bin/python run_dashboard.py --public
+```
+
+### Que peut-on essayer ?
+
+1. Sur la page d’accueil, lancez la question d’exemple ou saisissez votre question sur le corpus fictif.
+2. Comparez les passages trouvés par la recherche lexicale et la propagation PageRank sur le graphe.
+3. Consultez **[l’analyse du réseau](http://127.0.0.1:8000/network-analysis)** : mesures topologiques et figures versionnées.
+
+La démo illustre la récupération de passages. La génération de réponses par un LLM et les fonctions scientifiques avancées demandent des ressources supplémentaires, décrites plus bas.
+
+### Si le démarrage bloque
+
+| Problème | Solution |
+| --- | --- |
+| `python` est introuvable ou ouvre le Microsoft Store | Installez Python avec **Add python.exe to PATH**, rouvrez le terminal et vérifiez `python --version`. |
+| `git` est introuvable | Installez Git ou utilisez **Code → Download ZIP** sur GitHub, puis extrayez le dossier. |
+| `venv` ou `ensurepip` est absent sous Linux | Installez le paquet `venv` de votre distribution. Sur Debian/Ubuntu : `sudo apt install python3-venv`. Reprenez ensuite l’installation. |
+| L’installation des dépendances échoue | Vérifiez Internet et votre version de Python. Relancez `Lancer_Studio.cmd` sous Windows, ou la commande d’installation de `requirements.txt` sous Linux/macOS. |
+| Le navigateur affiche « connexion refusée » | Attendez le démarrage du serveur, gardez le terminal ouvert et utilisez `http://127.0.0.1:8000/`. Si le serveur s’est arrêté, l’erreur est affichée dans le terminal. |
+| Le port 8000 est déjà utilisé | Arrêtez l’ancien serveur avec **Ctrl+C** dans son terminal, puis relancez le projet. |
+| Un menu apparaît au lieu de la démo | Le lanceur a détecté l’archive scientifique. Choisissez **1** pour l’espace scientifique, ou lancez explicitement la démo avec la commande ci-dessous. |
+
+Pour lancer explicitement la démo sous Windows, une fois `.venv` préparé :
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe run_dashboard.py --public
+```
+
+Toutes les commandes se lancent **depuis le dossier du projet**, celui qui contient `README.md` et `requirements.txt`. Elles utilisent directement le Python de `.venv` : aucune activation PowerShell n’est nécessaire.
+
+## Accéder au Studio scientifique — facultatif
+
+**Un clone seul ne contient pas les corpus de recherche, les bases Graph Lab ou les modèles.** Le code, la démo fictive, les rapports et des résultats agrégés sont versionnés. Demandez les ressources qualifiées au responsable du projet pour accéder aux autres fonctions.
+
+Pour démarrer le tableau de bord scientifique, créez le dossier `data/` s’il n’existe pas et placez-y l’archive originale **sans l’extraire** :
+
+```text
+AdaptiveGraphRAG-Studio/
+├── data/
+│   └── AdaptiveGraphRAG_Studio_Resources.zip
+├── Lancer_Studio.cmd
+├── run_dashboard.py
+└── README.md
+```
+
+Après l’installation des dépendances décrite plus haut, vérifiez l’archive puis lancez le menu.
+
+**Windows — PowerShell :**
+
+```powershell
 .\.venv\Scripts\python.exe verify_data.py
 .\Lancer_Studio.cmd
 ```
 
-Sur Linux ou macOS, utiliser `.venv/bin/python` et lancer `studio_launcher.py`. Pour lancer directement le mode scientifique, utiliser `python run_dashboard.py` dans l’environnement du projet. Ce point d’entrée accepte aussi `STUDIO_RESOURCES` avec le chemin absolu de l’archive. Le rejeu s’exécute sur CPU sans poids LLM.
+**Linux ou macOS :**
 
-| Ressource à fournir séparément | Fonction |
-|---|---|
-| `data/AdaptiveGraphRAG_Studio_Resources.zip` | Démarrage scientifique, corpus, index et rejeu D2. L’empreinte de l’archive est vérifiée par `verify_data.py`. |
-| `data/graph_lab_v1/` et `data/graph_lab_spacy_v1/` | Comparaison G0–G5, provenance des passages et G5 réel. |
-| `docs/qualification/AGR-D3-FINAL/results/question_results.json` | Rejeu D3 question par question et filtres appariés. Utiliser l’export qualifié vérifié par `demo_d3/archive.py`. Les agrégats sont versionnés. |
-| `qualification_local/` | Archives scellées V2 et SCI-002 pour les exécutions V2 et G5. [Préparation V2](docs/DEMO_V2_LANCEMENT.md) |
-| `.venv_live`, modèles BGE, spaCy et tokenizer Qwen | Récupération réelle sur CPU. [Dépendances CPU](requirements-live.txt) · [Guide du mode direct](docs/history/README_PHASE7.md) |
-| Qwen GGUF et llama.cpp | Génération locale facultative. |
+```sh
+.venv/bin/python verify_data.py
+.venv/bin/python studio_launcher.py
+```
 
-## Utilisation
+Si la vérification échoue, contrôlez le nom, l’emplacement et la version de l’archive avec le responsable du projet. Une archive différente ou modifiée est refusée.
 
-Le lanceur ne démarre qu'un service à la fois. Pour revenir au menu, appuyer sur Entrée dans le terminal, puis fermer l'ancien onglet ; choisir 0 pour quitter. Les ports 8000–8003 et 8080 doivent être libres avant lancement. Les services restent sur `127.0.0.1`.
+Choisissez **1 — Espace scientifique**, puis ouvrez **[http://127.0.0.1:8000/overview](http://127.0.0.1:8000/overview)**. Le parcours réunit l’article de référence, les architectures, les réseaux, les résultats et les démonstrations. Appuyez sur **Entrée dans le terminal** pour arrêter le service et revenir au menu, puis choisissez **0** pour quitter.
 
-| Choix | Fonction | Adresse / port |
-|---|---|---|
-| 1 | Architectures, réseaux G0–G5, résultats, démonstrations D3 et V2, outils scientifiques | [Parcours du Studio](http://127.0.0.1:8000/overview) |
-| 2 | Inférence D2 réelle sur CPU | [RAG Live](http://127.0.0.1:8003/) |
-| 3 | Évaluation de test, données fictives | 8001 |
-| 4 | Collecte humaine réelle (facultative, après validation du protocole) | 8001 |
-| 5 | Suivi privé | 8002 |
-| 6 | Gestion des évaluateurs et exports | terminal |
-| 7 | Analyse privée après clôture explicite | 8002 |
-| 8 | Diagnostic | terminal |
-| 0 | Quitter | — |
+L’archive principale ne suffit pas à toutes les fonctions :
 
-Le [rapport scientifique](http://127.0.0.1:8000/scientific-report) est le support de présentation du module : six sections, graphiques filtrables, architecture détaillée et simulateur D2. Pour l'imprimer, choisir A4, échelle 100 %, sans en-têtes et pieds de page du navigateur. Les réglages du navigateur peuvent modifier la pagination. L'[analyse topologique](http://127.0.0.1:8000/network-analysis) donne accès aux mesures et à la robustesse du réseau.
+| Fonction | Ressources supplémentaires |
+| --- | --- |
+| Exploration et comparaison G0–G5 | Dossiers qualifiés `data/graph_lab_v1/` et `data/graph_lab_spacy_v1/`. [Guide Graph Lab](docs/GRAPH_LAB_V1.md) |
+| Rejeu D3 question par question et filtres appariés | Export qualifié `docs/qualification/AGR-D3-FINAL/results/question_results.json`. [Guide D3](docs/qualification/AGR-D3-FINAL/DEMONSTRATION.md) |
+| Exécution expérimentale V2/G5 | Archives scellées de recherche sous `qualification_local/`. [Préparation V2](docs/DEMO_V2_LANCEMENT.md) |
+| Récupération réelle sur CPU, choix **2** du menu | Environnement `.venv_live`, modèles BGE, spaCy et tokenizer Qwen. [Guide du mode direct](docs/history/README_PHASE7.md) · [Dépendances](requirements-live.txt) |
+| Génération locale | Qwen GGUF et llama.cpp ; facultatifs pour consulter les résultats archivés. |
 
-## Démonstration V2
+Le lanceur exécute un seul service à la fois et vérifie que les ports 8000–8003 et 8080 sont libres. Les autres choix servent à l’évaluation humaine et à son administration ; ils ne sont pas nécessaires pour découvrir le projet. Les services restent sur votre poste, à l’adresse `127.0.0.1`.
 
-Dans le mode 1, ouvrir [Démonstration V2](http://127.0.0.1:8000/v2). Le tableau de bord présente les exports vérifiés de l’étude des 46 questions historiques. ET25 est sélectionné par défaut. Les six bras sont consultables dans les archives et sélectionnables pour une exécution CPU locale lorsque les ressources qualifiées sont disponibles. L’exécution interactive est une récupération sur un seul cas et un seul bras, sans génération. Le mode 2 reste consacré au pipeline D2.
+## Comprendre les expériences
 
-Dans l’étude archivée, W, G et G-noHub ont fourni le même classement et le même contexte ET25 sur les 46 questions. Trois explorations ont été autorisées et aucun complément n’a été admis. Le recouvrement lexical affiché est un proxy. Les métriques sémantiques sont indisponibles pour ce lot.
+Le routeur **D2** choisit de conserver la recherche vectorielle, de reclasser les passages ou d’explorer le graphe avec Personalized PageRank. Les passages sont dédupliqués et sélectionnés dans un budget contextuel avant la génération.
 
-Le mode 1 propose aussi la [démonstration D3](http://127.0.0.1:8000/d3). Cette expérience combine le routage D2 et les cibles fiables de V2 avec une intégration protégée des passages PPR. G1 sert à la comparaison principale, G5 à l’analyse de l’effet du graphe. Le [guide D3](docs/qualification/AGR-D3-FINAL/DEMONSTRATION.md) documente l’interface et la reproduction locale.
+**V2 et D3** étudient l’exploration du graphe et l’intégration de passages supplémentaires. Leurs périmètres d’évaluation sont distincts : la campagne de récupération D3 comporte 46 questions et 368 observations, tandis que son pilote de génération comparative porte sur un seul cas apparié.
 
-Le [parcours du Studio](http://127.0.0.1:8000/overview) ouvre le mode 1. Il réunit l’article, les schémas interactifs des architectures, la construction des réseaux G0 à G5, les résultats filtrables et le rejeu D3. Le [guide de présentation](docs/qualification/AGR-STUDIO-OVERVIEW-001/GUIDE.md) propose un parcours de 12 minutes.
-
-Consulter les [instructions de lancement V2](docs/DEMO_V2_LANCEMENT.md), le [parcours de présentation](docs/DEMO_V2_GUIDE.md) et le [rapport scientifique final](docs/DEMO_V2_RAPPORT_SCIENTIFIQUE.md).
-
-## Architecture et résultats
-
-Hors ligne : segmentation (384 tokens, chevauchement 64), encodage BGE et index FAISS ; extraction spaCy des mentions et des relations syntaxiques candidates ; classificateur TF-IDF + régression logistique. Les entités sont délimitées par document.
-
-À l'inférence, la classe prédite fixe le budget initial. Une recherche vectorielle fournit dix passages et des signaux de risque (similarité, marge, couverture des termes et entités, confiance de classification, redondance). D2 conserve le vectoriel ou déclenche le reranking ou le graphe. Le graphe utilise Personalized PageRank (alpha 0,85 ; graines vectorielles et entités ; relations candidates pondérées à 0,25). Les passages sont fusionnés si nécessaire, dédupliqués puis sélectionnés dans le budget de 2 048, 3 072 ou 4 096 tokens avant une seule génération.
+Quelques résultats de la campagne finale **D2** :
 
 | Indicateur | Résultat archivé |
-|---|---:|
-| Questions finales / configurations | 80 / 6 |
+| --- | ---: |
+| Questions / configurations | 80 / 6 |
 | Observations / générations distinctes | 480 / 343 |
 | Nœuds / arêtes du multigraphe | 108 399 / 282 293 |
-| Composantes faiblement connexes | 21 |
-| Arêtes simples non orientées | 241 186 |
-| Communautés Louvain locales | 459 |
-| Tokens totaux moyens Vector RAG / D2 | 4 103,7 / 3 611,5 |
-| Réduction des tokens totaux de D2 vs Vector RAG | 11,99 % |
-| ROUGE-L Vector RAG / D2 | 20,41 % / 19,94 % |
+| Tokens totaux moyens — Vector RAG / D2 | 4 103,7 / 3 611,5 |
+| Réduction des tokens de D2 par rapport à Vector RAG | 11,99 % |
+| ROUGE-L — Vector RAG / D2 | 20,41 % / 19,94 % |
 
-L'économie de tokens est observée sur le protocole final avec Qwen 7B. La différence de ROUGE-L n'établit ni équivalence ni supériorité générale. Le recouvrement lexical des preuves n'est pas l'Evidence Recall officiel. Les liens syntaxiques ne sont pas des faits vérifiés, les composantes documentaires résultent du choix de construction et la robustesse mesure la connectivité, pas la qualité de génération après perturbation. Le mode live CPU utilise Qwen 1.5B GGUF et ne reproduit pas la campagne Qwen 7B. Les annotations qualitatives assistées par IA ne constituent pas une évaluation humaine indépendante ; celle-ci reste non réalisée. Aucune validation clinique n'est revendiquée.
+Ces résultats décrivent le protocole archivé avec Qwen 7B et n’établissent pas une supériorité générale de D2. Les liens syntaxiques sont des relations candidates ; le recouvrement lexical des preuves est un indicateur local. Le mode direct Qwen 1.5B ne reproduit pas la campagne Qwen 7B. L’évaluation humaine indépendante reste non réalisée et aucune validation clinique n’est revendiquée.
 
-## Organisation du code
+- [Parcours de présentation du Studio](docs/qualification/AGR-STUDIO-OVERVIEW-001/GUIDE.md)
+- [Rapport scientifique V2](docs/DEMO_V2_RAPPORT_SCIENTIFIQUE.md) et [rapport D3](docs/qualification/AGR-D3-FINAL/RAPPORT.md)
+- [Article et benchmark de référence — GraphRAG-Bench](https://github.com/GraphRAG-Bench/GraphRAG-Benchmark)
+- [Journal des changements](CHANGELOG.md) et [rapports de qualification](docs/qualification/)
+
+## Repères pour développer
 
 | Chemin | Rôle |
-|---|---|
-| `rag_engine/`, `backend/` | Fonctions originales, ressources, API de rejeu |
-| `dashboard_app/`, `studio_ui/` | Dashboard, parcours `/overview`, démonstration publique et navigation |
-| `playground_app/`, `graph_explorer_app/`, `graph_lab_app/` | Rejeu et exploration scientifique G0–G5 |
-| `network_analysis_app/` | Topologie, résultats vérifiés par SHA-256 et scripts de reproduction |
-| `scientific_report_app/` | Rapport interactif et simulateur pédagogique |
-| `demo_v2/` | Démonstration V2, exports scientifiques en lecture seule et exécution CPU isolée |
-| `demo_d3/` | Protocole D3, routage, PPR, protection et évaluation appariée |
-| `research_sources/v2/` | Sources de recherche vérifiées pour la revue. Le worker charge les modules depuis l’archive scellée. |
-| `live_app/` | Récupération et génération locale |
-| `eval_app/`, `human_analysis_app/` | Collecte et analyse privées |
-| `tests/` | Tests de non-régression et contrôles navigateur |
-| `docs/` | Provenance, historique et rapports de qualification |
-| `data/`, `models/`, `llama_cpp/`, `.venv*` | Ressources locales, à sauvegarder séparément de Git |
+| --- | --- |
+| `Lancer_Studio.cmd`, `studio_launcher.py`, `run_dashboard.py` | Préparation Windows et lancement local |
+| `dashboard_app/`, `studio_ui/` | Démo publique, tableau de bord et parcours scientifique |
+| `rag_engine/`, `backend/` | Moteur RAG, ressources et API de rejeu |
+| `graph_lab_app/`, `graph_explorer_app/`, `network_analysis_app/` | Exploration et analyse des graphes |
+| `demo_v2/`, `demo_d3/`, `research_sources/v2/` | Expériences et sources de recherche |
+| `playground_app/`, `scientific_report_app/`, `live_app/` | Rejeu, rapport interactif et mode direct |
+| `eval_app/`, `human_analysis_app/` | Collecte et analyse des évaluations |
+| `tests/`, `docs/` | Tests, guides et provenance |
 
-## Vérification et reproductibilité
-
-Après un clone, installer `requirements-dev.txt` avec le Python de l’environnement virtuel. Les tests suivants couvrent la démo publique ainsi que les cas synthétiques et les agrégats V2/D3, à partir des seuls fichiers versionnés.
-
-```text
-python -m pip install -r requirements-dev.txt
-python -m pip check
-python -m pytest -q tests/test_public_dashboard.py tests/test_launcher.py tests/test_demo_d3.py tests/test_demo_v2.py tests/test_live.py tests/test_et25.py tests/test_information_gap.py tests/test_integration_execution.py tests/test_network_exploration.py tests/test_protected_integration.py -k "not test_verified_archive"
-```
-
-Avec les ressources du Studio scientifique, lancer la suite complète. Exemple PowerShell.
+Pour **vérifier la démo publique**, depuis PowerShell après la préparation de `.venv` :
 
 ```powershell
-$py = ".\.venv\Scripts\python.exe"
-& $py -m pip install --no-cache-dir -r requirements-dev.txt
-$env:STUDIO_RESOURCES = (Resolve-Path ".\data\AdaptiveGraphRAG_Studio_Resources.zip").Path
-& $py -m pip check
-& $py -m pytest -q tests --tb=short
-& $py verify_data.py
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pip check
+.\.venv\Scripts\python.exe -m pytest -q tests/test_public_dashboard.py
 ```
 
-La vérification standard des données contrôle l’archive et ses manifestes. L’option `verify_data.py --full-graph` reconstruit le graphe et utilise plus de RAM. Pour reproduire la topologie dans un autre dossier, lancer la commande suivante.
+Sous Linux/macOS, remplacez `.\.venv\Scripts\python.exe` par `.venv/bin/python`.
+
+Pour la suite complète, installez aussi les ressources scientifiques nécessaires, puis lancez dans PowerShell :
 
 ```powershell
-& $py -m network_analysis_app.analyse_reseaux --resources $env:STUDIO_RESOURCES --out .\topology_results
+$env:STUDIO_RESOURCES = (Resolve-Path 'data/AdaptiveGraphRAG_Studio_Resources.zip').Path
+.\.venv\Scripts\python.exe -m pytest -q tests --tb=short
 ```
 
-L'option `--plots` requiert Matplotlib (facultatif). Ne pas modifier `network_analysis_app/resultats/` : les empreintes sont contrôlées au chargement. Les anciens guides sont des archives historiques ; ne pas réinstaller les phases par-dessus la version consolidée.
+Ne modifiez pas les exports sous `network_analysis_app/resultats/` : leurs empreintes sont vérifiées au chargement. Les guides sous [`docs/history/`](docs/history/) décrivent les anciennes phases ; utilisez les commandes de ce README pour la version actuelle.
 
-- [Historique des phases](docs/history/)
-- [Rapports de qualification](docs/qualification/)
-- [Provenance du noyau](docs/source_manifest.json)
-- [Audit des ressources](docs/audit_report.json)
-- [Journal des changements](CHANGELOG.md)
-
-## Confidentialité et livraison
-
-Le Studio est un prototype pédagogique exécuté sur le poste local. Conserver les corpus de recherche, modèles, réponses de référence, correspondances, bases SQLite, identifiants et exports d’évaluation sur les postes autorisés. Les modes évaluateurs sont isolés des écrans scientifiques. La collecte réelle nécessite l’accord de l’encadrant, des consignes et le consentement. [Protocole de collecte](docs/history/README_PHASE6.md) · [Précautions du lanceur](docs/history/README_PHASE8.md)
-
-## Refonte de l’espace scientifique
-
-Consulter le [dossier UX](docs/qualification/ux/README.md) pour l’audit, les parcours, le design system, les captures et les résultats de qualification.
+Conservez les corpus de recherche, modèles, bases SQLite et exports privés sur les postes autorisés, dans les dossiers exclus de Git. La collecte humaine réelle nécessite le protocole et les consentements prévus. [Protocole de collecte](docs/history/README_PHASE6.md)
