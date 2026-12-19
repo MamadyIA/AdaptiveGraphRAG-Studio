@@ -7,6 +7,8 @@
 .d3 [hidden] { display: none; }
 .d3 header { margin-bottom: 1.5rem; }
 .d3 h1, .d3 h2, .d3 h3 { margin-top: 0; }
+.d3-question-original { font-weight: 650; }
+.d3-question-fr { color: var(--stu-muted); }
 .d3-panel {
   border: 1px solid var(--d3-border);
   border-radius: .65rem;

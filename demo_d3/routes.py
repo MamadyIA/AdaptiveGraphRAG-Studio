@@ -16,7 +16,7 @@ from live_app.generator import generate
 from studio_ui.shell import page_response
 from studio_ui.d3_flow import diagram
 
-from .evaluate import cohort
+from .evaluate import cohort, paired
 from .protocol import GENERATION_LIMIT
 from . import archive
 
@@ -98,7 +98,23 @@ def install_demo_d3(app, *, runner=execute):
     @app.get('/api/d3/observations')
     def observations(request: Request):
         rows = archive.observations(cohort(request.app.state.store))
-        return [archive.public_metrics(row) for row in rows.values()]
+        return [dict(archive.public_metrics(row), model_calls=row['models']) for row in rows.values()]
+
+    @app.get('/api/d3/generation-results')
+    def generation_results():
+        return archive.generation_metrics()
+
+    @app.get('/api/d3/contrasts')
+    def contrasts(request: Request, domain: Literal['novel', 'medical'] | None = None,
+                  label: Literal['fact_retrieval', 'complex_reasoning', 'contextual_summarize', 'creative_generation'] | None = None):
+        comparisons = archive.verified('retrieval_summary.json')['paired']
+        if domain is None and label is None:
+            return comparisons
+        rows = [row for row in archive.observations(cohort(request.app.state.store)).values()
+                if (domain is None or row['domain'] == domain) and (label is None or row['category'] == label)]
+        # The published controls compare only GraphRAG routes. The two D2 references cover all routes.
+        return [paired(rows, item['reference'], item['experiment'], graph_only=item['reference'] != 'd2')
+                for item in comparisons]
 
     @app.get('/api/d3/archive/{alias}')
     def replay(alias: str, request: Request, graph: Literal['G1', 'G5'] = 'G1'):

@@ -1,0 +1,24 @@
+# Changements d’architecture
+
+## Provenance et publication des résultats
+
+`ResultFiles` lit le manifeste, calcule les SHA-256 des ressources publiques et vérifie leur stabilité pendant la lecture. Chaque cache conserve l’identité du fichier, la taille, l’horodatage d’écriture et l’horodatage de changement. Sous Windows, `GetFileInformationByHandleEx` fournit le temps de changement distinct du temps d’écriture. Un fichier modifié à taille identique avec une date d’écriture restaurée invalide ainsi le cache sur le poste qualifié. L’hypothèse de travail est celle de fichiers gérés localement, sous le contrôle du propriétaire. Ce mécanisme vérifie la cohérence du jeu de ressources et ne remplace pas l’authentification d’un éditeur des manifestes.
+
+Le serveur compare le SHA-256 de `lab.sqlite` effectivement calculé à `source_graph_sha256` du résumé G5 vérifié. Il recalcule l’empreinte canonique des passages une fois par paire qualifiée, vérifie les protocoles archivés et contrôle les 15 périmètres de récupération G1 ainsi que la topologie G1 des deux domaines. Le fichier de récupération privé G5 n’est jamais ouvert par le service web. Son empreinte a été vérifiée séparément pendant la qualification.
+
+Un échec rend l’agrégat G5 et les exports qui demandent G5 indisponibles avec un diagnostic. Les agrégats et exports G0–G4 restent disponibles si leur propre vérification réussit. Le catalogue autonome G5 présente ses candidats et ses propres agrégats lorsque son manifeste, son résumé, sa base, la version et l’identité du corpus satisfont leurs contrôles. Cette page ne présente aucune comparaison G1–G5. Le contrôle entre jeux appartient à Graph Lab.
+
+## Périmètres et exports
+
+Le domaine sélectionne les candidats et l’inventaire G5, la topologie, la récupération et les occurrences par règle. Pour un domaine, le décompte par règle s’effectue par `GROUP BY` sur la base G5 vérifiée. Le filtre de texte, le tri et la pagination ne changent que le catalogue. Les statistiques G5 suivent le domaine et s’affichent avec chaque type de question disponible. Dans Graph Lab, le type de question s’applique uniquement à la récupération. L’inventaire du laboratoire et le tableau de référence de l’audit restent globaux. Les filtres du comparateur, des preuves et de l’audit sont indépendants et sont reflétés dans l’URL. Chaque panneau propose sa propre réinitialisation.
+
+- `GET /api/graph-lab/export/retrieval.csv` accepte `domain`, `label` et un ou plusieurs `variant`. Un appel sans filtres exporte le périmètre global et les six variantes après qualification.
+- `GET /api/graph-lab/export/topology.csv` accepte `domain` et `variant`. Pour `domain=all` il présente les totaux et les lignes par domaine. Le total du degré moyen est le rapport `2 × arêtes / nœuds` utilisé par l’interface, et les composantes s’additionnent entre domaines disjoints.
+- Le CSV historique `/api/graph-lab/results.csv` conserve ses colonnes et ses valeurs G0–G4. Les nouveaux CSV ne contiennent que des agrégats. Les colonnes de provenance donnent l’identifiant ou l’empreinte du protocole, l’empreinte source G0–G4 et l’empreinte du résumé ayant fourni chaque ligne. G1 provient une seule fois du jeu G0–G4.
+- `n` et `converged` sont des effectifs. `overlap`, `source_hit`, `mrr` et la robustesse sont des proportions. `paired_delta_vs_G1` est une différence de proportions et `new_passages` une moyenne de passages. Le degré moyen est en voisins par nœud. Une cellule vide marque une mesure absente, par exemple la robustesse G5 ou la robustesse agrégée. Les coefficients ne sont pas arrondis à la précision de l’affichage dans les CSV.
+
+## Affichage et coût
+
+L’accueil demande une réponse d’agrégats issue des mêmes observations et fonctions de synthèse que l’API historique. Le calcul bootstrap reste dans les routes qui servent les intervalles. Le rapport demande la projection `rapport`, qui calcule les deux intervalles Vector affichés avec la même séquence de rééchantillonnage et les mêmes opérations. Les endpoints historiques retournent toujours tous les intervalles par défaut. Les deux chiffres ROUGE-L et l’économie de tokens suivent les filtres de la campagne. Les métriques du classifieur restent étiquetées comme validation. La séquence pédagogique montre les sept étapes de D2 et le rôle des chemins de graphe. Graph Lab charge passages, audit et pilote à l’entrée dans leur section, y compris via une ancre. Les contrôles d’intégrité restent actifs avant toute lecture des données.
+
+La campagne historique Qwen 7B, le rejeu exploratoire vectoriel avec PPR α = 0,85 et top 10, et la démonstration CPU Qwen 1.5B conservent leurs périmètres. Les métriques lexicales de Graph Lab représentent un proxy, et l’égalité de valeurs arrondies ne teste pas l’équivalence statistique. Les relations G5 restent candidates.

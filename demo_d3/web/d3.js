@@ -122,7 +122,9 @@ function show(result) {
     'Redondance initiale': percent.format(signals.redundancy_rate),
   };
   byId('selected').textContent = result.question;
-  byId('translation').textContent = result.translation ?? (origin === 'archive' ? `Traduction française · ${unavailable}` : '');
+  const translation = byId('translation');
+  translation.textContent = result.translation ?? '';
+  translation.hidden = !result.translation;
   byId('result-title').textContent = origin === 'archive' ? 'Observation archivée D3' : 'Résultat de l’exécution réelle';
   byId('decision').replaceChildren(...Object.entries(fields).flatMap(([key, value]) => [node('dt', key), node('dd', value)]));
   const states = {covered: 'couverte', uncovered: 'absente', unknown: 'indéterminée'};

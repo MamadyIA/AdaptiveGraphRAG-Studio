@@ -50,6 +50,10 @@ def test_scopes(client,store,domain,label):
     d=r.json();uids=[u for u,q in store.questions.items() if (not domain or q['domain']==domain) and (not label or q['label']==label)]
     n=len(uids)
     assert d['scope']['questions']==n and d['scope']['observations']==6*n
+    jobs = {store.generations[uid, arm]['job_id']: store.generations[uid, arm]['generation_time_s_unique_job']
+            for uid in uids for arm in SYSTEMS}
+    assert d['generation_jobs'] == {'n': len(jobs), 'latency_n': len(jobs),
+                                   'latency_median_s': pytest.approx(np.median(list(jobs.values())))}
     assert sum(row['count'] for row in d['routing'])==n
     assert [row['system'] for row in d['systems']]==SYSTEMS
     for row in d['systems']:
